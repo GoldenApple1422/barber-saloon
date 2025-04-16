@@ -1,6 +1,6 @@
 # Hair Salon Website Project
 
-A full-stack Flask web application for managing a hair salon business, allowing clients to book appointments with professionals, leave feedback, and communicate via messaging.
+A full-stack Flask web application for managing a hair salon business, allowing clients to book appointments with professionals, and leave feedback.
 
 ## Team Members
 - Christian (Team Leader)
@@ -14,9 +14,8 @@ This project implements a Hair Salon website with multiple user roles (visitors,
 ## Features
 - User authentication and profile management
 - Appointment booking and management
-- Service selection (haircuts, styling, coloring, facials, etc.)
+- Service selection (haircuts, styling, etc.)
 - Feedback reports for completed appointments
-- User messaging system
 - Admin dashboards for system management
 - RESTful API endpoints
 
@@ -33,9 +32,13 @@ The application is organized into six main blueprints:
 - **Appointment**: Booking and appointment management
 - **Report**: Feedback and ratings
 - **API**: RESTful endpoints
-- **Messaging**: Communication between users
+
+## Blueprint and Route Flow Diagram
+Below is the current blueprint and route flow diagram that shows the general logic and flow of the website.
+
+![Blueprint and Route Flow](docs/flow/blueprint&route-flow.png)
 
 ## UML Diagram
-Below is the UML class diagram showing the structure of our application:
+Below is the UML class diagram showing the structure of our application, it is VERY PRELIMINARY and is subjet to a lot of change:
 
 ![Hair Salon UML Diagram](docs/uml/blueprint-uml.png)
