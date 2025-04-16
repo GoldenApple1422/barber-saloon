@@ -39,6 +39,6 @@ Below is the current blueprint and route flow diagram that shows the general log
 ![Blueprint and Route Flow](docs/flow/blueprint&route-flow.png)
 
 ## UML Diagram
-Below is the UML class diagram showing the structure of our application, it is VERY PRELIMINARY and is subjet to a lot of change:
+Below is the UML class diagram showing the structure of our application, it is VERY PRELIMINARY and is subject to change:
 
 ![Hair Salon UML Diagram](docs/uml/blueprint-uml.png)
