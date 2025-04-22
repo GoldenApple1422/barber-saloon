@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_form_error_handler.html" import render_field %}
+
+{% block left_column %}
+    <h2>Login Page</h2>
+{% endblock %}
+
+{% block right_column %}
+    <div class="form">
+        <h1>Login to Your Account</h1>
+        <form method="POST" action="{{ url_for('user.login') }}">
+            {{ form.hidden_tag() }}
+            
+            {{ render_field(form.username) }}
+            {{ render_field(form.password) }}
+            
+            <div class="form_group">
+                {{ form.submit(class="submit") }}
+            </div>
+        </form>
+    </div>
+{% endblock %}
