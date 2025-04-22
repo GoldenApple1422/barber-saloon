@@ -52,8 +52,19 @@ def get_report(condition):
         except Exception as e:
             print(e)
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-def add_report():
-    pass
+def add_report(report):
+    columns = 'appointment_id, author_id, content, rating, response'
+    values = f"{report._appointment_id}, {report._author_id}, '{report._content}', {report._rating}, '{report._response}'"
+    query = f'insert into courses ({columns}) values ({values})'
+    with db.get_cursor() as curr:
+        try:
+            curr.execute(query)
+            db.__connection.commit()
+            return 0
+        except Exception as e:
+            print(f"Error inserting into Course: {e}")
+            db.__connection.rollback()  # Rollback in case of failure
+            return e.args[0]
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 def update_report(columns, values):
     pass
