@@ -18,14 +18,14 @@ def list_appointments():
 @appointment.route('/appointment/new', methods=['GET', 'POST'])
 @login_required
 def create_new_appointment():
-    # Only clients can create appointments
+    # check to allow only the clients to create appointments
     if current_user.user_type != 'Client':
         flash('Only clients can book appointments', 'warning')
         return redirect(url_for('appointment.list_appointments'))
     
     form = AppointmentForm()
     
-    # Get list of professionals for the dropdown
+    # to get the list of professionals
     professionals = get_professionals()
     form.professional_id.choices = [(p['id'], p['username']) for p in professionals]
     
@@ -76,7 +76,7 @@ def update_existing_appointment(appointment_id):
         flash('Appointment not found', 'danger')
         return redirect(url_for('appointment.list_appointments'))
     
-    # Check if user is authorized to update this appointment
+    # this is to check if user is authorized to update this appointment
     if current_user.id != appointment_data['client_id'] and current_user.id != appointment_data['professional_id'] and not current_user.is_admin:
         flash('You are not authorized to update this appointment', 'danger')
         return redirect(url_for('appointment.list_appointments'))
@@ -117,12 +117,12 @@ def delete_existing_appointment(appointment_id):
         flash('Appointment not found', 'danger')
         return redirect(url_for('appointment.list_appointments'))
     
-    # Check if user is authorized to delete this appointment
+    # this is to check if user is authorized to delete this appointment
     if current_user.id != appointment_data['client_id'] and not current_user.is_admin:
         flash('You are not authorized to delete this appointment', 'danger')
         return redirect(url_for('appointment.list_appointments'))
     
-    # Check if appointment status allows deletion (can't delete completed appointments)
+    # now this is to check if appointment status allows deletion (can't delete completed appointments)
     if appointment_data['status'] == 'completed':
         flash('Completed appointments cannot be deleted', 'warning')
         return redirect(url_for('appointment.view_appointment', appointment_id=appointment_id))
@@ -142,6 +142,5 @@ def search_appointments():
     query = request.args.get('query', '')
     status = request.args.get('status', '')
     
-    # Implementation for search would be added here
-    # For now, just redirect to the appointments list
+    # maybe some implementation for search to be added here
     return redirect(url_for('appointment.list_appointments'))
