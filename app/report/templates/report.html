@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block left_column %}
+<table>
+    <tr>
+
+        <th>Appointment id</th>
+        <th>ID</th>
+        <th>Author id</th>
+        <th>Content</th>
+        <th>Rating</th>
+        <th>Response</th>
+        <th>Created At</th>
+        <th>Last updated At</th>
+    </tr>
+    <tr>
+        <td>>{{report._appointment_id}}</td>
+        <td>{{report._id }}</td>
+        <td>{{report._author_id }}</td>
+        <td>{{report._content }}</td>
+        <td>{{report._rating }}</td>
+        <td>{{report._response }}</td>
+        <td>{{report._created at }}</td>
+        <td>{{report._updated_at }}</td>
+    </tr>
+</table>
+{% endblock %}
+{% block right_column %}
+    <h1>Modify this report</h1>
+    <form method="POST" autocomplete="on">
+
+        {{ form.hidden_tag() }}
+
+        {{ form.content (class = "form-field", placeholder="Enter New Content")}}
+        {{ form.rating (class = "form-field", placeholder="Enter New Rating")}}
+        {{ form.response (class = "form-field", placeholder="Enter New Response")}}
+
+        {{ form.submit (class="button")}}
+
+    </form>
+{% endblock %}
