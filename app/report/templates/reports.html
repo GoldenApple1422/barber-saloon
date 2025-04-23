@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block left_column %}
+    <h2>List of all reports</h2>
+{% endblock %}
+
+{% block right_column %}
+<table>
+    <tr>
+
+        <th>Appointment id</th>
+        <th>ID</th>
+        <th>Author id</th>
+        <th>Rating</th>
+        <th>Created At</th>
+        <th>Last updated At</th>
+    </tr>
+    {% for report in reports %}
+        <tr>
+            <td><a href="{{url_for('report.report_view', id = report._appointment_id)}}">{{report._appointment_id}}</a></td>
+            <td>{{report._id }}</td>
+            <td>{{report._author_id }}</td>
+            <td>{{report._rating }}</td>
+            <td>{{report._created at }}</td>
+            <td>{{report._updated_at }}</td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}
