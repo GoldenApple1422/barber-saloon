@@ -10,7 +10,7 @@ class AppointmentForm(FlaskForm):
     
     service_type = StringField('Service Type', validators=[
         DataRequired(),
-        Length(max=100, message="Service type cannot exceed 100 characters")
+        Length(max=100, message="Service type cannot exceed 100 characters!!")
     ])
     
     appointment_date = DateTimeField('Appointment Date and Time', 
@@ -19,12 +19,12 @@ class AppointmentForm(FlaskForm):
     
     duration = IntegerField('Duration (minutes)', validators=[
         DataRequired(),
-        NumberRange(min=15, max=240, message="Duration must be between 15 and 240 minutes")
+        NumberRange(min=15, max=240, message="Duration should be between 15 and 240 minutes!!")
     ])
     
     notes = TextAreaField('Notes', validators=[
         Optional(),
-        Length(max=500, message="Notes cannot exceed 500 characters")
+        Length(max=500, message="Notes cannot exceed 500 characters!!")
     ])
     
     submit = SubmitField('Book Appointment')
@@ -32,7 +32,7 @@ class AppointmentForm(FlaskForm):
 class UpdateAppointmentForm(FlaskForm):
     service_type = StringField('Service Type', validators=[
         DataRequired(),
-        Length(max=100, message="Service type cannot exceed 100 characters")
+        Length(max=100, message="Service type cannot exceed 100 characters!!")
     ])
     
     appointment_date = DateTimeField('Appointment Date and Time', 
@@ -41,7 +41,7 @@ class UpdateAppointmentForm(FlaskForm):
     
     duration = IntegerField('Duration (minutes)', validators=[
         DataRequired(),
-        NumberRange(min=15, max=240, message="Duration must be between 15 and 240 minutes")
+        NumberRange(min=15, max=240, message="Duration must be between 15 and 240 minutes!!")
     ])
     
     status = SelectField('Status', choices=[
@@ -53,7 +53,7 @@ class UpdateAppointmentForm(FlaskForm):
     
     notes = TextAreaField('Notes', validators=[
         Optional(),
-        Length(max=500, message="Notes cannot exceed 500 characters")
+        Length(max=500, message="Notes cannot exceed 500 characters!!")
     ])
     
     submit = SubmitField('Update Appointment')
