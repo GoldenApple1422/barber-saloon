@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
 from flask_login import login_required, current_user
 from app.appointment.forms import AppointmentForm, UpdateAppointmentForm
-from models.appointment import (create_appointment, get_appointment, get_user_appointments,
+from winter2025webdev3project.app.appointment.appointment import (create_appointment, get_appointment, get_user_appointments,
                               update_appointment, delete_appointment, get_professionals)
 from models.user import get_user
 from datetime import datetime

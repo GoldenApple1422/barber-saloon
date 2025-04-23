@@ -16,6 +16,7 @@ def create_appointment(client_id, professional_id, service_type, datetime_obj, d
 
 def get_appointment(appointment_id):
     cursor = db.get_cursor()
+    
     sql = """
     SELECT id, client_id, professional_id, service_type, datetime, duration, status, notes, 
            created_at, updated_at
@@ -89,7 +90,6 @@ def get_user_appointments(user_id, user_type=None):
             'updated_at': row[9]
         }
         
-        # Add the other party's name if it was included in the query
         if len(row) > 10:
             if user_type == 'client':
                 appointment['professional_name'] = row[10]
@@ -103,7 +103,6 @@ def get_user_appointments(user_id, user_type=None):
 def update_appointment(appointment_id, service_type=None, datetime_obj=None, duration=None, status=None, notes=None):
     cursor = db.get_cursor()
     
-    # Build the update query dynamically based on which fields are provided
     update_parts = []
     params = []
     
@@ -131,18 +130,18 @@ def update_appointment(appointment_id, service_type=None, datetime_obj=None, dur
     update_parts.append("updated_at = %s")
     params.append(datetime.now())
     
-    # If no fields to update, return early
+    # if theres no fields to update, return early
     if not update_parts:
         return False
     
-    # Complete the query
+    # to complete the query
     sql = f"""
     UPDATE appointments
     SET {", ".join(update_parts)}
     WHERE id = %s
     """
     
-    # Add appointment_id to params
+    # add an appointment_id to params
     params.append(appointment_id)
     
     cursor.execute(sql, params)
@@ -151,7 +150,7 @@ def update_appointment(appointment_id, service_type=None, datetime_obj=None, dur
 def delete_appointment(appointment_id):
     cursor = db.get_cursor()
     
-    # First check if there are any reports or comments associated with this appointment
+    # first i wanna check if there are any reports or comments associated with this appointment
     sql = "SELECT COUNT(*) FROM reports WHERE appointment_id = %s"
     cursor.execute(sql, (appointment_id,))
     report_count = cursor.fetchone()[0]
@@ -166,7 +165,7 @@ def delete_appointment(appointment_id):
     if comment_count > 0:
         return False
     
-    # If no related records, delete the appointment
+    # if theres no other related records, delete the appointment
     sql = "DELETE FROM appointments WHERE id = %s"
     cursor.execute(sql, (appointment_id,))
     
