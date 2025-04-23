@@ -1,0 +1,27 @@
+
+{% extends "base.html" %}
+{% from "_form_error_handler.html" import render_field %}
+
+{% block left_column %}
+    <h2>Register Page</h2>
+{% endblock %}
+
+{% block right_column %}
+    <div class="form">
+        <h1>Create an Account</h1>
+        <form method="POST" action="{{ url_for('user.register') }}">
+            {{ form.hidden_tag() }}
+            
+            {{ render_field(form.username) }}
+            {{ render_field(form.email) }}
+            {{ render_field(form.password) }}
+            {{ render_field(form.confirm_password) }}
+            {{ render_field(form.user_type) }}
+            {{ render_field(form.profile_pic) }}
+            
+            <div class="form_group">
+                {{ form.submit(class="submit") }}
+            </div>
+        </form>
+    </div>
+{% endblock %}

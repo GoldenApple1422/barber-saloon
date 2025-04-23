@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_form_error_handler.html" import render_field %}
+
+{% block title %}Edit Appointment - Admin - Hair Salon{% endblock %}
+
+{% block left_column %}
+    <h2>Admin Dashboard</h2>
+    <div class="admin-menu">
+        <ul>
+            <li><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('admin.manage_users') }}">User Management</a></li>
+            <li><a href="{{ url_for('admin.manage_appointments') }}" class="active">Appointment Management</a></li>
+            <li><a href="{{ url_for('admin.manage_reports') }}">Report Management</a></li>
+            {% if current_user.admin_type == 'Admin_super' %}
+            <li><a href="{{ url_for('admin.view_logs') }}">Admin Logs</a></li>
+            {% endif %}
+        </ul>
+    </div>
+{% endblock %}
+
+{% block right_column %}
+    <div class="admin-content">
+        <h1>Edit Appointment</h1>
+        
+        <form method="POST" action="{{ url_for('admin.edit_appointment', appointment_id=appointment_id) }}">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-section">
+                <h2>Participants</h2>
+                
+                <div class="form-group">
+                    {{ render_field(form.client_id) }}
+                </div>
+                
+                <div class="form-group">
+                    {{ render_field(form.professional_id) }}
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Appointment Details</h2>
+                
+                <div class="form-group">
+                    {{ render_field(form.service_type) }}
+                </div>
+                
+                <div class="form-group">
+                    {{ render_field(form.datetime) }}
+                    <small class="form-text text-muted">Format: YYYY-MM-DD HH:MM</small>
+                </div>
+                
+                <div class="form-group">
+                    {{ render_field(form.duration) }}
+                    <small class="form-text text-muted">Duration in minutes</small>
+                </div>
+                
+                <div class="form-group">
+                    {{ render_field(form.status) }}
+                </div>
+                
+                <div class="form-group">
+                    {{ render_field(form.notes) }}
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('admin.manage_appointments') }}" class="btn btn-secondary">Cancel</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+{% endblock %}
