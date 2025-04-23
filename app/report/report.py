@@ -55,16 +55,35 @@ def get_report(condition):
 def add_report(report):
     columns = 'appointment_id, author_id, content, rating, response'
     values = f"{report._appointment_id}, {report._author_id}, '{report._content}', {report._rating}, '{report._response}'"
-    query = f'insert into courses ({columns}) values ({values})'
+    query = f'insert into reports ({columns}) values ({values})'
     with db.get_cursor() as curr:
         try:
             curr.execute(query)
             db.__connection.commit()
             return 0
         except Exception as e:
-            print(f"Error inserting into Course: {e}")
+            print(f"Error inserting into reports: {e}")
             db.__connection.rollback()  # Rollback in case of failure
             return e.args[0]
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-def update_report(columns, values):
-    pass
+def delete_report(report):
+    query = f'delete from reports where id = {report._id}'
+    with db.get_cursor() as curr:
+        try:
+            curr.execute(query)
+            db.__connection.commit()
+            return 0
+        except Exception as e:
+            print(f"Error deleting reports: {e}")
+            db.__connection.rollback()  # Rollback in case of failure
+            return e.args[0]
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+def update_report(content, rating, response, id):
+    query = f"update reports set content = {content}, rating = {rating}, reponse = {response} where id = {id}"
+    with db.get_cursor() as curr:
+        try:
+            curr.execute(query)
+            return 0
+        except Exception as e:
+            print(e)
+            return e.args[0]
