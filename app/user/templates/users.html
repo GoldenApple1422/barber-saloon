@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block left_column %}
+    <h2>List of all users</h2>
+{% endblock %}
+
+{% block right_column %}
+    <h1>User List</h1>
+    <table class="user-table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>User Type</th>
+                <th>Profile Picture</th>
+                <th>Admin</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.user_type }}</td>
+                    <td>
+                        {% if user.profile_pic %}
+                        <comment>
+                            ADD profile image here once everyone else is finished ok kid. dab dab dab
+                            </comment>
+                        {% else %}
+                            No Image
+                        {% endif %}
+                    </td>
+                    <td>{{ "Yes" if user.is_admin else "No" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
