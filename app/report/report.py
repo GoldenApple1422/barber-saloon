@@ -79,7 +79,7 @@ def delete_report(report):
             return e.args[0]
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 def update_report(content, rating, response, id):
-    query = f"update reports set content = {content}, rating = {rating}, reponse = {response} where id = {id}"
+    query = f"update reports set content = '{content}', rating = {rating}, reponse = '{response}', updated_at = CURRENT_TIMESTAMP  where id = {id}"
     with db.get_cursor() as curr:
         try:
             curr.execute(query)
