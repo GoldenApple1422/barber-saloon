@@ -17,7 +17,8 @@ def list_appointments():
 
 @appointment.route('/appointment/new', methods=['GET', 'POST'])
 @login_required
-def create_new_appointment():
+def create_new_appointment(): # SHOULD REDIRECT TO LIST OF APPOINTMENTS!!!!!!!
+
     # check to allow only the clients to create appointments
     if current_user.user_type != 'Client':
         flash('Only clients can book appointments', 'warning')
