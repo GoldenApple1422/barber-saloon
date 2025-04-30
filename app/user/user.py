@@ -21,13 +21,16 @@ class User(UserMixin):
         self.is_warned = False
         self.created_at = None
         self.updated_at = None
+        # Added for professional
+        self.specialty = None
+        self.hourly_rate = None
 
     def check_password(self, password):
         if self.hash:
             return bcrypt.check_password_hash(self.hash, password)
         return False
 
-def register_user(username, email, password, user_type=None, is_admin=False, admin_type=None, profile_pic=None):
+def register_user(username, email, password, user_type=None, is_admin=False, admin_type=None, profile_pic=None, specialty=None, hourly_rate=None):
     cursor = db.get_cursor()
     
     sql = "SELECT * FROM users WHERE username = %s"
@@ -51,11 +54,18 @@ def register_user(username, email, password, user_type=None, is_admin=False, adm
     
     
     hashed = user.hash
-    sql = """
-    INSERT INTO users (username, email, password, user_type, is_admin, admin_type, profile_pic)
-    VALUES (%s, %s, %s, %s, %s, %s, %s)
-    """
-    cursor.execute(sql, (username, email, hashed, user_type, is_admin, admin_type, profile_pic))
+    if user_type == 'Professional' and specialty and hourly_rate:
+        sql = """
+        INSERT INTO users (username, email, password, user_type, is_admin, admin_type, profile_pic, specialty, hourly_rate)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+        cursor.execute(sql, (username, email, hashed, user_type, is_admin, admin_type, profile_pic, specialty, hourly_rate))
+    else:
+        sql = """
+        INSERT INTO users (username, email, password, user_type, is_admin, admin_type, profile_pic)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """
+        cursor.execute(sql, (username, email, hashed, user_type, is_admin, admin_type, profile_pic))
     
     return True
 
@@ -80,6 +90,12 @@ def get_user(username):
     user.created_at = user_data[10]
     user.updated_at = user_data[11]
     
+    # Get professional fields if they exist
+    if len(user_data) > 12:
+        user.specialty = user_data[12]
+    if len(user_data) > 13:
+        user.hourly_rate = user_data[13]
+    
     return user
 
 def get_all_users():
@@ -100,19 +116,28 @@ def get_all_users():
         user.is_warned = user_data[9]
         user.created_at = user_data[10]
         user.updated_at = user_data[11]
+        user.specialty = user_data[12] or "N/A"
+        user.hourly_rate = user_data[13] or 0    
         users.append(user)
     
     return users
 
-def update_user(username, email, password, user_type):
+def update_user(username, email, password, user_type, profile_pic=None, specialty=None, hourly_rate=None):
     cursor = db.get_cursor()
-    #when the user wants to change their info we must update it.
-    sql = """
-    UPDATE users
-    SET username = %s, email = %s, password = %s, user_type = %s
-    WHERE username = %s
-    """
-    cursor.execute(sql, (email, password, user_type, username))
+    
+    if user_type == 'Professional' and specialty and hourly_rate:
+        sql = """
+        UPDATE users
+        SET email = %s, password = %s, user_type = %s, profile_pic = %s, specialty = %s, hourly_rate = %s
+        WHERE username = %s
+        """
+        cursor.execute(sql, (email, password, user_type, profile_pic, specialty, hourly_rate, username))
+    else:
+        sql = """
+        UPDATE users
+        SET email = %s, password = %s, user_type = %s, profile_pic = %s
+        WHERE username = %s
+        """
+        cursor.execute(sql, (email, password, user_type, profile_pic, username))
+    
     return True
-
-
