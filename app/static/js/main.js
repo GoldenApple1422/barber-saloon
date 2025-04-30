@@ -8,7 +8,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Setup for form validation
+/* 
+    Setup for form validation
+*/
 function setupFormValidation() {
     const forms = document.querySelectorAll('form'); // here i'm getting all the forms into this variable
 
@@ -106,4 +108,11 @@ function validateInput(input) {
         END OF CHECKS
      */
     return isInputValid;
+}
+
+/* 
+    Setup for admin dashboard
+*/
+function setupAdminDashboard() {
+    const adminButtons = document.querySelectorAll('.admin-action-btn, .delete-btn') // i have to check if these classes names are correct
 }
