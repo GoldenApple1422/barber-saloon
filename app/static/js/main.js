@@ -1,8 +1,8 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // Start the form validations for all forms
+    // start the form validations for all forms
     setupFormValidation();
     
-    // Start admin dashboard if on admin page
+    // start admin dashboard if on admin page
     if (document.querySelector('.admin-dashboard')) {
         setupAdminDashboard();
     }
@@ -118,8 +118,56 @@ function validateInput(input) {
     Setup for admin dashboard
 */
 function setupAdminDashboard() {
-    const adminButtons = document.querySelectorAll('.admin-action-btn, .delete-btn') // i have to check if these classes names are correct
-
-
-
+    setupUserActions();
+    setupAdminConfirmations();
 }
+
+/*
+// quick user actions in admin panel
+function setupUserActions() {
+    const actionButtons = document.querySelectorAll('.admin-action-btn');
+    
+    actionButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (this.hasAttribute('data-confirm')) {
+                e.preventDefault();
+                
+                if (confirm(this.getAttribute('data-confirm'))) {
+                    // if it's a form button, submit the form
+                    if (this.form) {
+                        this.form.submit();
+                    } else {
+                        // Otherwise, follow the link
+                        window.location.href = this.getAttribute('href');
+                    }
+                }
+            }
+        });
+    });
+}
+*/
+
+/*
+// function to setup confirmations for the admin actions
+function setupAdminConfirmations() {
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+    
+    deleteButtons.forEach(button => {
+        if (!button.hasAttribute('data-confirm')) {
+            button.setAttribute('data-confirm', 'Are you sure you want to delete this item? This action cannot be undone.');
+        }
+        
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            if (confirm(this.getAttribute('data-confirm'))) {
+                if (this.form) {
+                    this.form.submit();
+                } else {
+                    window.location.href = this.getAttribute('href');
+                }
+            }
+        });
+    });
+}
+*/
