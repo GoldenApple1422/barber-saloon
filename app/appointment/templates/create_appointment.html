@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_form_error_handler.html" import render_field %}
+
+{% block left_column %}
+    <h2>Book an Appointment</h2>
+{% endblock %}
+
+{% block right_column %}
+    <div class="form">
+        <h1>Schedule New Appointment</h1>
+        <form method="POST" action="{{ url_for('appointment.create_new_appointment') }}">
+            {{ form.hidden_tag() }}
+            
+            {{ render_field(form.professional_id) }}
+            {{ render_field(form.service_type) }}
+            {{ render_field(form.appointment_date) }}
+            {{ render_field(form.duration) }}
+            {{ render_field(form.notes) }}
+            
+            <div class="form_group">
+                {{ form.submit(class="submit") }}
+            </div>
+        </form>
+    </div>
+{% endblock %}

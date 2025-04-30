@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Logs - Admin - Hair Salon{% endblock %}
+
+{% block left_column %}
+    <h2>Admin Dashboard</h2>
+    <div class="admin-menu">
+        <ul>
+            <li><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('admin.manage_users') }}">User Management</a></li>
+            <li><a href="{{ url_for('admin.manage_appointments') }}">Appointment Management</a></li>
+            <li><a href="{{ url_for('admin.manage_reports') }}">Report Management</a></li>
+            {% if current_user.admin_type == 'Admin_super' %}
+            <li><a href="{{ url_for('admin.view_logs') }}" class="active">Admin Logs</a></li>
+            {% endif %}
+        </ul>
+    </div>
+{% endblock %}
+
+{% block right_column %}
+    <div class="admin-content">
+        <h1>Admin Logs</h1>
+        
+        <div class="search-filter">
+            <form method="GET" action="{{ url_for('admin.view_logs') }}">
+                <div class="filter-group">
+                    <label for="admin_id">Admin ID:</label>
+                    {{ form.admin_id(class="form-control") }}
+                </div>
+                
+                <div class="filter-group">
+                    <label for="action">Action:</label>
+                    {{ form.action(class="form-control") }}
+                </div>
+                
+                <div class="filter-group">
+                    <label for="target_type">Target Type:</label>
+                    {{ form.target_type(class="form-control") }}
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </form>
+        </div>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Admin</th>
+                    <th>Action</th>
+                    <th>Target Type</th>
+                    <th>Target ID</th>
+                    <th>Details</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log[0] }}</td>
+                    <td>{{ log[7] }}</td>
+                    <td>
+                        {% if log[2] == 'edit_user' %}
+                            <span class="log-action edit">Edit User</span>
+                        {% elif log[2] == 'flag_user' %}
+                            <span class="log-action flag">Flag User</span>
+                        {% elif log[2] == 'warn_user' %}
+                            <span class="log-action warn">Warn User</span>
+                        {% elif log[2] == 'delete_user' %}
+                            <span class="log-action delete">Delete User</span>
+                        {% elif log[2] == 'edit_appointment' %}
+                            <span class="log-action edit">Edit Appointment</span>
+                        {% elif log[2] == 'delete_appointment' %}
+                            <span class="log-action delete">Delete Appointment</span>
+                        {% elif log[2] == 'delete_report' %}
+                            <span class="log-action delete">Delete Report</span>
+                        {% else %}
+                            <span class="log-action">{{ log[2] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ log[3] }}</td>
+                    <td>{{ log[4] }}</td>
+                    <td>{{ log[5] }}</td>
+                    <td>{{ log[6] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">No logs found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

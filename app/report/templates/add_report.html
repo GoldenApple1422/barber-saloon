@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block left_column %}
+    <h1>Add a new report to the appointment</h1>
+{% endblock %}
+{% block right_column %}
+    <form method="POST" autocomplete="on">
+
+        {{ form.hidden_tag() }}
+
+        {{ form.content (class = "form-field", placeholder="Enter New Content")}}
+        {{ form.rating (class = "form-field", placeholder="Enter New Rating")}}
+
+        {{ form.submit (class="button")}}
+
+    </form>
+{% endblock %}

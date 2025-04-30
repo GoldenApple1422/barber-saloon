@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Report Management - Admin - Hair Salon{% endblock %}
+
+{% block left_column %}
+    <h2>Admin Dashboard</h2>
+    <div class="admin-menu">
+        <ul>
+            <li><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('admin.manage_users') }}">User Management</a></li>
+            <li><a href="{{ url_for('admin.manage_appointments') }}">Appointment Management</a></li>
+            <li><a href="{{ url_for('admin.manage_reports') }}" class="active">Report Management</a></li>
+            {% if current_user.admin_type == 'Admin_super' %}
+            <li><a href="{{ url_for('admin.view_logs') }}">Admin Logs</a></li>
+            {% endif %}
+        </ul>
+    </div>
+{% endblock %}
+
+{% block right_column %}
+    <div class="admin-content">
+        <h1>Report Management</h1>
+        
+        <div class="search-filter">
+            <form method="GET" action="{{ url_for('admin.manage_reports') }}">
+                <input type="text" name="search" placeholder="Search reports..." value="{{ request.args.get('search', '') }}">
+                <select name="rating">
+                    <option value="">All Ratings</option>
+                    <option value="1" {% if request.args.get('rating') == '1' %}selected{% endif %}>1 Star</option>
+                    <option value="2" {% if request.args.get('rating') == '2' %}selected{% endif %}>2 Stars</option>
+                    <option value="3" {% if request.args.get('rating') == '3' %}selected{% endif %}>3 Stars</option>
+                    <option value="4" {% if request.args.get('rating') == '4' %}selected{% endif %}>4 Stars</option>
+                    <option value="5" {% if request.args.get('rating') == '5' %}selected{% endif %}>5 Stars</option>
+                </select>
+                <button type="submit">Search</button>
+            </form>
+        </div>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Service</th>
+                    <th>Author</th>
+                    <th>Rating</th>
+                    <th>Created</th>
+                    <th>Content</th>
+                    <th>Response</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report[0] }}</td>
+                    <td>{{ report[11] }}</td>
+                    <td>{{ report[12] }}</td>
+                    <td>
+                        {% if report[4] %}
+                            <div class="star-rating">
+                                {% for i in range(report[4]) %}
+                                    <span class="star">★</span>
+                                {% endfor %}
+                                {% for i in range(5 - report[4]) %}
+                                    <span class="star empty">☆</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <span class="no-rating">No rating</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ report[6] }}</td>
+                    <td>
+                        <div class="report-content">
+                            {{ report[3] }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if report[5] %}
+                            <div class="report-response">
+                                {{ report[5] }}
+                            </div>
+                        {% else %}
+                            <span class="no-response">No response</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions">
+                        <form method="POST" action="{{ url_for('admin.delete_report', report_id=report[0]) }}" class="inline-form" onsubmit="return confirm('Are you sure you want to delete this report? This cannot be undone.')">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">No reports found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
