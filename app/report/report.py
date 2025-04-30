@@ -54,11 +54,17 @@ def get_report(condition):
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 def add_report(report):
     columns = 'appointment_id, author_id, content, rating, response'
-    values = f"{report._appointment_id}, {report._author_id}, '{report._content}', {report._rating}, '{report._response}'"
-    query = f'insert into reports ({columns}) values ({values})'
+    query = f'INSERT INTO reports ({columns}) VALUES (%s, %s, %s, %s, %s)'
+    values = (
+        report._appointment_id,
+        report._author_id,
+        report._content,
+        report._rating,
+        report._response
+    )
     with db.get_cursor() as curr:
         try:
-            curr.execute(query)
+            curr.execute(query, values)
             db.__connection.commit()
             return 0
         except Exception as e:
@@ -67,10 +73,10 @@ def add_report(report):
             return e.args[0]
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 def delete_report(report):
-    query = f'delete from reports where id = {report._id}'
+    query = "delete from reports where id = %s"
     with db.get_cursor() as curr:
         try:
-            curr.execute(query)
+            curr.execute(query, (report._id))
             db.__connection.commit()
             return 0
         except Exception as e:
@@ -79,10 +85,11 @@ def delete_report(report):
             return e.args[0]
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 def update_report(content, rating, response, id):
-    query = f"update reports set content = '{content}', rating = {rating}, reponse = '{response}', updated_at = CURRENT_TIMESTAMP  where id = {id}"
+    query = "update reports set content = %s, rating = %s, response = %s, updated_at = CURRENT_TIMESTAMP where id = %s"
+    values = (content, rating, response, id)
     with db.get_cursor() as curr:
         try:
-            curr.execute(query)
+            curr.execute(query, values)
             return 0
         except Exception as e:
             print(e)
