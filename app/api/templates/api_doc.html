@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+    {% block left_column %}
+        <h1>API Documentation</h1>
+        <p>Available url endpoints for REST API</p>
+    {% endblock %}
+    {% block right_column %}
+        <ul>
+            <li>GET /api/appointments List all appointments</li>
+            <li>GET /api/appointments/user_id List appointments by User id</li>
+            <li>GET /api/appointment/user_id List one appointment by User id</li>
+        </ul>
+        <p>Test with CURL command or JS Fetch</p>
+    {% endblock %}
