@@ -1,4 +1,5 @@
 from app.appointment.appointment import *
+from app.user.user import *
 from flask import jsonify, request, render_template
 from models.database import db
 from __init__ import api
@@ -9,7 +10,7 @@ def documentation():
     return render_template("api_doc.html")
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api.route("/appointments", methods=['GET'])
-def get_appointments():
+def list_appointments():
     appointments = []
     query = "select * from appointments"
     with db.get_cursor() as curr:
@@ -37,10 +38,23 @@ def get_appointments():
     return jsonify(appointments), 200
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/appointments/<id>")
-def get_appointments():
-    pass
+@api.route("/appointments/<id>", methods=['GET'])
+def list_appointment(id):
+    appointments = get_appointment(id)
+    if not appointments or len(appointments) == 0:
+        return jsonify ({'error': 'no appointments'}), 404
+    return jsonify(appointments), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/appointment/<id>")
-def get_appointments():
-    pass
+@api.route("/users", methods = ['GET'])
+def list_users():
+    users = get_all_users()
+    if not users or len(users) == 0:
+        return jsonify ({'error': 'no users'}), 404
+    return jsonify(users), 200
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+@api.route("/users/<username>", methods = ['GET'])
+def list_user(username):
+    user = get_user(username)
+    if not user:
+        return jsonify ({'error': 'no user'}), 404
+    return jsonify(user), 200
