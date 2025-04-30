@@ -39,3 +39,71 @@ function setupFormValidation() {
         });
     });
 }
+
+function validateInput(input) {
+    let isInputValid = true;
+    
+    // find an element that combines the input field's ID + '-error'
+    let errorElement = document.getElementById(`${input.id}-error`); 
+
+    // if element is null (doesn't exist), i create it and append it
+    if (!errorElement) {
+        errorElement = document.createElement('span');
+        errorElement.id = `${input.id}-error`;
+        errorElement.className = 'error-message';
+        input.parentNode.appendChild(errorElement);
+    }
+
+    /*
+        START OF CHECKS
+    */
+
+    // checking required fields
+    if (input.required && input.value.trim() === '') {
+        errorElement.textContent = 'This field is required to be filled!';
+        input.classList.add('is-invalid');
+
+        isInputValid = false;
+    }
+
+    // checking email format
+    if (input.type === 'email' && input.value.trim() !== '') {
+
+        if (!input.value.includes('@') || !input.value.includes('.')) {
+            errorElement.textContent = 'This is not a valid email address!';
+            input.classList.add('is-invalid');
+
+            isInputValid = false;
+        }
+
+    }
+
+    // checking password confirmation
+    if (input.id === 'confirm_password') {
+
+        const passwordInput = document.getElementById('password');
+
+        if (passwordInput && input.value !== passwordInput.value) {
+            errorElement.textContent = 'Passwords do not match!';
+            input.classList.add('is-invalid');
+
+            isInputValid = false;
+        }
+    }
+
+    /*
+        // checking password length
+        if (input.id === 'password' && input.value.trim() !== '') {
+            if (input.value.length < 6) {
+                errorElement.textContent = 'Password must have at least 6 characters';
+                input.classList.add('is-invalid');
+                isInputValid = false;
+            }
+        }
+    */
+
+    /*
+        END OF CHECKS
+     */
+    return isInputValid;
+}
