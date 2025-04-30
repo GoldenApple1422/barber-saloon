@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Hair Salon{% endblock %}
+
+{% block left_column %}
+    <h2>Admin Dashboard</h2>
+    <div class="admin-menu">
+        <ul>
+            <li><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('admin.manage_users') }}">User Management</a></li>
+            <li><a href="{{ url_for('admin.manage_appointments') }}">Appointment Management</a></li>
+            <li><a href="{{ url_for('admin.manage_reports') }}">Report Management</a></li>
+            {% if current_user.admin_type == 'Admin_super' %}
+            <li><a href="{{ url_for('admin.view_logs') }}">Admin Logs</a></li>
+            {% endif %}
+        </ul>
+    </div>
+{% endblock %}
+
+{% block right_column %}
+    <div class="admin-dashboard">
+        <h1>Welcome, {{ current_user.username }}</h1>
+        <p>Admin Type: {{ current_user.admin_type }}</p>
+        
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <h3>Users</h3>
+                <p class="stat-value">{{ stats.users|default(0) }}</p>
+                <a href="{{ url_for('admin.manage_users') }}" class="stat-link">Manage Users</a>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Appointments</h3>
+                <p class="stat-value">{{ stats.appointments|default(0) }}</p>
+                <a href="{{ url_for('admin.manage_appointments') }}" class="stat-link">Manage Appointments</a>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Reports</h3>
+                <p class="stat-value">{{ stats.reports|default(0) }}</p>
+                <a href="{{ url_for('admin.manage_reports') }}" class="stat-link">Manage Reports</a>
+            </div>
+        </div>
+        
+        <div class="dashboard-sections">
+            <div class="dashboard-section">
+                <h2>Recent Users</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>User Type</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users|default([]) %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.user_type }}</td>
+                            <td>{{ user.created_at }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">No recent users</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="dashboard-section">
+                <h2>Recent Appointments</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Service</th>
+                            <th>Date/Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in recent_appointments|default([]) %}
+                        <tr>
+                            <td>{{ appointment.id }}</td>
+                            <td>{{ appointment.service_type }}</td>
+                            <td>{{ appointment.datetime }}</td>
+                            <td>{{ appointment.status }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">No recent appointments</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
