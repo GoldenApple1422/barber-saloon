@@ -20,7 +20,7 @@ function setupFormValidation() {
         form.addEventListener('submit', function(e) {
 
             // for every submit, I validate the entire form
-            if (!validateForm(this)) {
+            if (!validateInput(this)) {
                 e.preventDefault(); // preventing the submit if validation is wrong
             }
         });
@@ -117,12 +117,18 @@ function validateInput(input) {
 /* 
     Setup for admin dashboard
 */
+
+/*
 function setupAdminDashboard() {
     setupUserActions();
     setupAdminConfirmations();
 }
+*/
 
 /*
+
+IM GONNA CHANGE THAT
+
 // quick user actions in admin panel
 function setupUserActions() {
     const actionButtons = document.querySelectorAll('.admin-action-btn');
@@ -136,7 +142,8 @@ function setupUserActions() {
                     // if it's a form button, submit the form
                     if (this.form) {
                         this.form.submit();
-                    } else {
+                    } 
+                    else {
                         // Otherwise, follow the link
                         window.location.href = this.getAttribute('href');
                     }
@@ -163,7 +170,8 @@ function setupAdminConfirmations() {
             if (confirm(this.getAttribute('data-confirm'))) {
                 if (this.form) {
                     this.form.submit();
-                } else {
+                } 
+                else {
                     window.location.href = this.getAttribute('href');
                 }
             }
