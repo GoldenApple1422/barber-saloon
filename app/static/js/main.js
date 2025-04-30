@@ -56,6 +56,10 @@ function validateInput(input) {
         input.parentNode.appendChild(errorElement);
     }
 
+    // remove previous errors
+    errorElement.textContent = '';
+    input.classList.remove('is-invalid');
+
     /*
         START OF CHECKS
     */
@@ -115,4 +119,7 @@ function validateInput(input) {
 */
 function setupAdminDashboard() {
     const adminButtons = document.querySelectorAll('.admin-action-btn, .delete-btn') // i have to check if these classes names are correct
+
+
+
 }
