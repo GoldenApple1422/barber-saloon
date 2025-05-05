@@ -3,7 +3,7 @@ from app.report.form import ReportForm, UpdateReportForm
 from app.report.report import * 
 from app.appointment.appointment import *
 from flask_login import login_required, current_user
-from __init__ import report
+from app.report.__init__ import report
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
 @report.route("/reports")

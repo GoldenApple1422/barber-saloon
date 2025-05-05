@@ -11,10 +11,19 @@ user = Blueprint('user', __name__, template_folder='templates')
 
 # I just copied and pasted from what the teacher posted
 def save_picture(form_picture):
-    picture_fn = secure_filename(form_picture.filename)
-    picture_path = os.path.join(os.path.join(os.getcwd(), 'static/profile_pics'), picture_fn)
+   
+    profile_pics_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'profile_pics')
+    
 
-    #resize image before saving
+    if not os.path.exists(profile_pics_dir):
+        os.makedirs(profile_pics_dir)
+        
+    picture_fn = secure_filename(form_picture.filename)
+    picture_path = os.path.join(profile_pics_dir, picture_fn)
+
+
+
+   
     output_size = (125,125)
     image = Image.open(form_picture)
     image.thumbnail(output_size)
@@ -38,7 +47,7 @@ def register():
             form.email.data, 
             form.password.data, 
             'Client',
-            profile_pic=form.picture_file
+            profile_pic=picture_file
         ):
             flash('Registration successful!', 'success')
             return redirect(url_for('user.login'))

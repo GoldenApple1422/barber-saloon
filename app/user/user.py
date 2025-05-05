@@ -34,13 +34,13 @@ def register_user(username, email, password, user_type=None, is_admin=False, adm
     cursor = db.get_cursor()
     
     sql = "SELECT * FROM users WHERE username = %s"
-    cursor.execute(sql, (username))
+    cursor.execute(sql, (username,))
     if cursor.fetchone():
         return False
     
    
     sql = "SELECT * FROM users WHERE email = %s"
-    cursor.execute(sql, (email))
+    cursor.execute(sql, (email,))
     if cursor.fetchone():
         return False
     
@@ -59,20 +59,20 @@ def register_user(username, email, password, user_type=None, is_admin=False, adm
         INSERT INTO users (username, email, password, user_type, is_admin, admin_type, profile_pic, specialty, hourly_rate)
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
-        cursor.execute(sql, (username, email, hashed, user_type, is_admin, admin_type, profile_pic, specialty, hourly_rate))
+        cursor.execute(sql, (username, email, hashed, user_type, is_admin, admin_type, profile_pic, specialty, hourly_rate,))
     else:
         sql = """
         INSERT INTO users (username, email, password, user_type, is_admin, admin_type, profile_pic)
         VALUES (%s, %s, %s, %s, %s, %s, %s)
         """
-        cursor.execute(sql, (username, email, hashed, user_type, is_admin, admin_type, profile_pic))
+        cursor.execute(sql, (username, email, hashed, user_type, is_admin, admin_type, profile_pic,))
     
     return True
 
 def get_user(username):
     cursor = db.get_cursor()
     sql = "SELECT * FROM users WHERE username = %s"
-    cursor.execute(sql, (username))
+    cursor.execute(sql, (username,))
     
     user_data = cursor.fetchone()
     if not user_data:
@@ -101,7 +101,7 @@ def get_user(username):
 def get_all_users():
     cursor = db.get_cursor()
     sql = "SELECT * FROM users"
-    cursor.execute(sql)
+    cursor.execute(sql,)
     #the 1,2,3,4,5,6 are the username, password, fname, lname, age, specialty
     users = []
     for user_data in cursor.fetchall():
@@ -131,13 +131,13 @@ def update_user(username, email, password, user_type, profile_pic=None, specialt
         SET email = %s, password = %s, user_type = %s, profile_pic = %s, specialty = %s, hourly_rate = %s
         WHERE username = %s
         """
-        cursor.execute(sql, (email, password, user_type, profile_pic, specialty, hourly_rate, username))
+        cursor.execute(sql, (email, password, user_type, profile_pic, specialty, hourly_rate, username,))
     else:
         sql = """
         UPDATE users
         SET email = %s, password = %s, user_type = %s, profile_pic = %s
         WHERE username = %s
         """
-        cursor.execute(sql, (email, password, user_type, profile_pic, username))
+        cursor.execute(sql, (email, password, user_type, profile_pic, username,))
     
     return True

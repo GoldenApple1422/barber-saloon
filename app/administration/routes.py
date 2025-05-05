@@ -2,7 +2,7 @@ from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from app.administration import admin
 from app.administration.forms import UserManagementForm, AppointmentManagementForm, AdminLogFilterForm
-from app.models.database import db
+from models.database import db
 from app.user.user import User
 from datetime import datetime
 

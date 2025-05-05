@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, IntegerField, SubmitField, SelectField, BooleanField, RadioField, FloatField
-from wtforms.validators import DataRequired, Length, Email, EqualTo, URL, Optional, NumberRange
+from wtforms.validators import DataRequired, Length, Email, EqualTo, URL, Optional, NumberRange, email
 from flask_wtf.file import FileField, FileAllowed
 
 #-------------------------------
