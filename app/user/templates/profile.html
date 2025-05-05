@@ -14,7 +14,6 @@
             {{ render_field(form.email) }}
             {{ render_field(form.password) }}
             {{ render_field(form.confirm_password) }}
-            {{ render_field(form.user_type) }}
             {% if current_user.user_type == 'Professional' %}
                 {{ render_field(form.specialty) }}
                 {{ render_field(form.hourly_rate) }}

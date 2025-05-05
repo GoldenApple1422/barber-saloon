@@ -55,16 +55,21 @@ def register():
             flash('Username or email already exists', 'danger')
     return render_template('register.html', form=form)
 
+#fixed professional just like register the one right above
 @user.route('/register_professional', methods=['GET', 'POST'])
 def register_professional():
     form = RegisterProfessional()
     if form.validate_on_submit():
+        picture_file = 'default.png'
+        if form.profile_pic.data:
+            picture_file = save_picture(form.profile_pic.data)
+            
         if register_user(
             form.username.data, 
             form.email.data, 
             form.password.data, 
             'Professional',
-            profile_pic=form.profile_pic.data,
+            profile_pic=picture_file, 
             specialty=form.specialty.data,
             hourly_rate=form.hourly_rate.data
         ):
