@@ -3,13 +3,14 @@ from app.user.user import *
 from flask import jsonify, request, render_template
 from models.database import db
 from __init__ import api
-
+from flask_jwt_extended import jwt_required, get_jwt_identity
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api.route("/")
 def documentation():
     return render_template("api_doc.html")
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api.route("/appointments", methods=['GET'])
+@jwt_required()
 def list_appointments():
     appointments = []
     query = "select * from appointments"
@@ -39,6 +40,7 @@ def list_appointments():
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api.route("/appointments/<id>", methods=['GET'])
+@jwt_required()
 def list_appointment(id):
     appointments = get_appointment(id)
     if not appointments or len(appointments) == 0:
@@ -46,6 +48,7 @@ def list_appointment(id):
     return jsonify(appointments), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api.route("/users", methods = ['GET'])
+@jwt_required()
 def list_users():
     users = get_all_users()
     if not users or len(users) == 0:
@@ -53,6 +56,7 @@ def list_users():
     return jsonify(users), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api.route("/users/<username>", methods = ['GET'])
+@jwt_required()
 def list_user(username):
     user = get_user(username)
     if not user:
