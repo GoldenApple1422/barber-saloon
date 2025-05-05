@@ -5,30 +5,22 @@ from models.database import db
 from flask_jwt_extended import JWTManager
 import os
 
-# Initialize login manager
-login_manager = LoginManager()
-login_manager.login_view = 'user.login'
-login_manager.login_message_category = 'info'
 
-# Initialize JWT manager for API authentication
 jwt = JWTManager()
 
 def create_app():
-    # Create and configure the app
+  
     app = Flask(__name__)
     app.config.from_object(Config)
     
-    # Set secret key
     app.config['SECRET_KEY'] = Config.SECRET_KEY
     
-    # Initialize JWT for API
+
     app.config['JWT_SECRET_KEY'] = Config.SECRET_KEY
     jwt.init_app(app)
     
-    # Initialize extensions
-    login_manager.init_app(app)
     
-    # Register blueprints
+
     from app.user.routes import user
     from app.main.routes import main
     from app.appointment.routes import appointment
@@ -43,18 +35,11 @@ def create_app():
     app.register_blueprint(admin)
     app.register_blueprint(api, url_prefix='/api')
     
-    # Setup user loader for Flask-Login
+
     from app.user.user import get_user
     
     @login_manager.user_loader
     def load_user(username):
         return get_user(username)
-    
-    # Create a context processor for templates
-    @app.context_processor
-    def utility_processor():
-        return {
-            'current_year': 2025  # Or use datetime.now().year for dynamic year
-        }
     
     return app
