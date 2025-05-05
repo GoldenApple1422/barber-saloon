@@ -39,6 +39,11 @@ def report_view(id):
 @login_required
 def add_report_view(appoint_id):
     form = ReportForm()
+    condition = f'appointment_id = {appoint_id}'
+    report = get_report(condition)
+    if report:
+        flash('Report already exists')
+        return redirect(url_for('report.report_view', id = appoint_id)) 
     if form.validate_on_submit():
         report = Report()
         report._appointment_id = appoint_id
