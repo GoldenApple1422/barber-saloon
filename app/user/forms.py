@@ -1,6 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, IntegerField, SubmitField, SelectField, BooleanField, RadioField, FloatField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, URL, Optional, NumberRange
+from flask_wtf.file import FileField, FileAllowed
 
 #-------------------------------
 class Login(FlaskForm):
@@ -43,11 +44,8 @@ class Register(FlaskForm):
         ('Professional', 'Professional')
     ], validators=[Optional()])
     
-    profile_pic = StringField('Profile Picture URL', validators=[
-        Optional(),
-        URL(message="Must be a valid URL"),
-        Length(max=255, message="DO not let it passed 255 ok?!?!?!")
-    ])    
+    profile_pic = FileField('Profile Picture', validators=[FileAllowed(['jpg', 'png', 'jpeg', 'gif'])])
+           
 
     
     submit = SubmitField('Sign Up')
@@ -85,11 +83,8 @@ class Profile(FlaskForm):
         NumberRange(min=0, message="Rate cannot be negative")
     ])
     
-    profile_pic = StringField('Profile Picture URL', validators=[
-        Optional(),
-        URL(message="Must be a valid URL"),
-        Length(max=255, message="DO not let it passed 255 ok?!?!?!")
-    ])
+    profile_pic = FileField('Profile Picture', validators=[FileAllowed(['jpg', 'png', 'jpeg', 'gif'])])
+        
     
     submit = SubmitField('Update')
 
@@ -129,11 +124,7 @@ class RegisterProfessional(FlaskForm):
             NumberRange(min=0, message="DO not let it passed 100 ok?!?!?!")
         ])
         
-        profile_pic = StringField('Profile Picture URL', validators=[
-            Optional(),
-            URL(message="Must be a valid URL"),
-            Length(max=255, message="DO not let it passed 255 ok?!?!?!")
-        ])
+        profile_pic = FileField('Profile Picture', validators=[FileAllowed(['jpg', 'png', 'jpeg', 'gif'])])
         
         submit = SubmitField('Sign up')
 

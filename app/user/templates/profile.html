@@ -16,6 +16,13 @@
             {{ render_field(form.age) }}
             {{ render_field(form.specialty) }}
             
+
+            {% if current_user.profile_pic %}
+            <div class="form_group">
+                <label>Current Profile Picture</label>
+                <img src="{{ url_for('static', filename='profile_pics/' + current_user.profile_pic) }}">
+            </div>
+            {% endif %}
             <div class="form_group">
                 {{ form.submit(class="submit") }}
             </div>

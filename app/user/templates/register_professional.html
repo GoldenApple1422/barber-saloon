@@ -8,7 +8,7 @@
 {% block right_column %}
     <div class="form">
         <h1>Create an Account</h1>
-        <form method="POST" action="{{ url_for('user.register_professional') }}">
+        <form method="POST" action="{{ url_for('user.register_professional') }}" enctype="multipart/form-data">
             {{ form.hidden_tag() }}
             
             {{ render_field(form.username) }}

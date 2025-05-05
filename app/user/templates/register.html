@@ -9,18 +9,18 @@
 {% block right_column %}
     <div class="form">
         <h1>Create an Account</h1>
-        <form method="POST" action="{{ url_for('user.register') }}">
+        <form method="POST" action="{{ url_for('user.register') }}" enctype="multipart/form-data">
             {{ form.hidden_tag() }}
             
-            {{ render_field(form.username) }}
-            {{ render_field(form.email) }}
-            {{ render_field(form.password) }}
-            {{ render_field(form.confirm_password) }}
-            {{ render_field(form.user_type) }}
-            {{ render_field(form.profile_pic) }}
+        <p> {{ render_field(form.username) }} </p>
+        <p> {{ render_field(form.email) }}</p>
+        <p> {{ render_field(form.password) }}</p>
+        <p> {{ render_field(form.confirm_password) }}</p>
+        <p> {{ render_field(form.user_type) }}</p>
+        <p> {{ render_field(form.profile_pic) }}</p>
             
             <div class="form_group">
-                {{ form.submit(class="submit") }}
+            <p>    {{ form.submit(class="submit") }}</p>
             </div>
         </form>
     </div>

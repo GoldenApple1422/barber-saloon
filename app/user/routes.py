@@ -2,8 +2,24 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from app.user.forms import Register, RegisterProfessional, Login, Profile
 from app.user.user import register_user, get_user, update_user, get_all_users
+from PIL import Image
+from werkzeug.utils import secure_filename
+import os
+from flask_wtf.file import FileField, FileAllowed
 
 user = Blueprint('user', __name__, template_folder='templates')
+
+# I just copied and pasted from what the teacher posted
+def save_picture(form_picture):
+    picture_fn = secure_filename(form_picture.filename)
+    picture_path = os.path.join(os.path.join(os.getcwd(), 'static/profile_pics'), picture_fn)
+
+    #resize image before saving
+    output_size = (125,125)
+    image = Image.open(form_picture)
+    image.thumbnail(output_size)
+    image.save(picture_path)
+    return picture_fn
 
 @user.route('/register_choose')
 def register_choose():
@@ -13,12 +29,16 @@ def register_choose():
 def register():
     form = Register()
     if form.validate_on_submit():
+        picture_file = 'defaultBATMAN.png'
+        if form.profile_pic.data:
+            picture_file = save_picture(form.profile_pic.data)
+        
         if register_user(
             form.username.data, 
             form.email.data, 
             form.password.data, 
             'Client',
-            profile_pic=form.profile_pic.data
+            profile_pic=form.picture_file
         ):
             flash('Registration successful!', 'success')
             return redirect(url_for('user.login'))
@@ -67,7 +87,7 @@ def logout():
     logout_user()
     flash('Successfully logged out!', 'success')
     return redirect(url_for('main.home'))
-
+# I will not let them have the ability to change their profile image, if they choose an inappropriate image, not my faulkt
 @user.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
@@ -110,3 +130,4 @@ def profile():
 def users():
     all_users = get_all_users()
     return render_template('users.html', users=all_users)
+
