@@ -1,6 +1,7 @@
 from flask import render_template, redirect, url_for, flash
 from app.report.form import ReportForm, UpdateReportForm
 from app.report.report import * 
+from app.appointment.appointment import *
 from flask_login import login_required, current_user
 from __init__ import report
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -20,7 +21,8 @@ def reports_view():
 def report_view(id):
     condition = f'appointment_id = {id}'
     report = get_report(condition)
-    if current_user.id != report._author_id and not current_user.is_admin:
+    appointment = get_appointment(id)
+    if (current_user.id != report._author_id or current_user.id != appointment['client_id'] or current_user.id != appointment['professional_id']) and not current_user.is_admin:
         flash('You cannot access this report')
         return redirect(url_for('main.home_view'))
     form = UpdateReportForm()
