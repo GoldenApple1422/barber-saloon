@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Hair Salon - About Us{% endblock %}
+
+{% block left_column %}
+<div class="about-content">
+    <h2>About Our Salon</h2>
+    <p>Welcome to Hair Salon, where we transform your hair into stunning styles. Our team of dedicated professionals offers a wide range of services including haircuts, styling, coloring, and more.</p>
+    
+    <h3>Our Services</h3>
+    <ul>
+        <li>Haircuts and Styling</li>
+        <li>Hair Coloring</li>
+        <li>Highlights</li>
+        <li>Perms</li>
+        <li>Facial Treatments</li>
+        <li>Manicure and Pedicure</li>
+    </ul>
+    
+    <h3>Our Team</h3>
+    <p>Our skilled professionals are passionate about hair styling and dedicated to providing you with the best experience.</p>
+</div>
+{% endblock %}
+
+{% block right_column %}
+<div class="contact-info">
+    <h3>Contact Us</h3>
+    <p>Book an appointment today!</p>
+    <p>Phone: (123) 456-7890</p>
+    <p>Email: info@carvsalon.com</p>
+    <p>Address: 123 Main Street, Montreal, Canada</p>
+    
+    <div class="hours">
+        <h4>Business Hours</h4>
+        <p>Monday - Friday: 9:00 AM - 7:00 PM</p>
+        <p>Saturday: 10:00 AM - 5:00 PM</p>
+        <p>Sunday: Closed</p>
+    </div>
+    
+    <a href="{{ url_for('appointment.create_new_appointment') }}" class="btn primary">Book an Appointment</a>
+</div>
+{% endblock %} 

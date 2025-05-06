@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Hair Salon - Home{% endblock %}
+
+{% block left_column %}
+<div class="home-intro">
+    <h2>Welcome to Carv Salon</h2>
+    <p>Book appointments with our talented professionals for all your hair styling needs!</p>
+    <div class="action-buttons">
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('appointment.create_new_appointment') }}" class="btn primary">Book an Appointment</a>
+        {% else %}
+        <a href="{{ url_for('user.register') }}" class="btn primary">Register</a>
+        <a href="{{ url_for('user.login') }}" class="btn secondary">Login</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block right_column %}
+<div class="recent-appointments">
+    <h3>Recent Appointments</h3>
+    <div class="appointment-grid">
+        {% if appointments %}
+            {% for appointment in appointments %}
+            <div class="appointment-card">
+                <h4>{{ appointment.service_type }}</h4>
+                <p>Date: {{ appointment.datetime.strftime('%Y-%m-%d %H:%M') }}</p>
+                <p>Duration: {{ appointment.duration }} minutes</p>
+                <a href="{{ url_for('appointment.view_appointment', appointment_id=appointment.id) }}">View Details</a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No recent appointments.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

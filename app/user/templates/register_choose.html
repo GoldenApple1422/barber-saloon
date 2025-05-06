@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block left_column %}
+    <h2>Register Page</h2>
+{% endblock %}
+
+{% block right_column %}
+    <div>
+        <h1>Account Type</h1>
+        
+        <div>
+            <div>
+                <h3>Client</h3>
+                <a href="{{ url_for('user.register') }}" class="btn">Client</a>
+            </div>
+            
+            <div>
+                <h3>Professional</h3>
+                <a href="{{ url_for('user.register_professional') }}" class="btn">Professional</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

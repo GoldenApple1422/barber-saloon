@@ -11,11 +11,21 @@
         <form method="POST" action="{{ url_for('user.profile') }}">
             {{ form.hidden_tag() }}
             
-            {{ render_field(form.fname) }}
-            {{ render_field(form.lname) }}
-            {{ render_field(form.age) }}
-            {{ render_field(form.specialty) }}
+            {{ render_field(form.email) }}
+            {{ render_field(form.password) }}
+            {{ render_field(form.confirm_password) }}
+            {% if current_user.user_type == 'Professional' %}
+                {{ render_field(form.specialty) }}
+                {{ render_field(form.hourly_rate) }}
+            {% endif %}
             
+
+            {% if current_user.profile_pic %}
+            <div class="form_group">
+                <label>Current Profile Picture</label>
+                <img src="{{ url_for('static', filename='profile_pics/' + current_user.profile_pic) }}">
+            </div>
+            {% endif %}
             <div class="form_group">
                 {{ form.submit(class="submit") }}
             </div>
