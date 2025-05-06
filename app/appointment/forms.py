@@ -3,6 +3,12 @@ from wtforms import StringField, TextAreaField, IntegerField, SubmitField, Selec
 from wtforms.validators import DataRequired, Length, Optional, NumberRange
 from datetime import datetime, timedelta
 
+from wtforms.validators import ValidationError
+
+def validate_future_date(form, field):
+    if field.data <= datetime.now():
+        raise ValidationError('Appointment date must be in the future')
+
 class AppointmentForm(FlaskForm):
     professional_id = SelectField('Professional', validators=[
         DataRequired()
@@ -14,8 +20,8 @@ class AppointmentForm(FlaskForm):
     ])
     
     appointment_date = DateTimeField('Appointment Date and Time', 
-                                    format='%Y-%m-%d %H:%M',
-                                    validators=[DataRequired()])
+                                format='%Y-%m-%d %H:%M',
+                                validators=[DataRequired(), validate_future_date])
     
     duration = IntegerField('Duration (minutes)', validators=[
         DataRequired(),
@@ -36,8 +42,8 @@ class UpdateAppointmentForm(FlaskForm):
     ])
     
     appointment_date = DateTimeField('Appointment Date and Time', 
-                                    format='%Y-%m-%d %H:%M',
-                                    validators=[DataRequired()])
+                                format='%Y-%m-%d %H:%M',
+                                validators=[DataRequired(), validate_future_date])
     
     duration = IntegerField('Duration (minutes)', validators=[
         DataRequired(),

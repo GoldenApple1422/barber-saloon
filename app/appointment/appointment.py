@@ -1,18 +1,40 @@
 from models.database import db
 from datetime import datetime
 
+class Appointment:
+    """Appointment class for structured appointment data"""
+    def __init__(self, id, client_id, professional_id, service_type, datetime, duration, 
+                 status, notes, created_at, updated_at, client_name=None, professional_name=None):
+        self.id = id
+        self.client_id = client_id
+        self.professional_id = professional_id
+        self.service_type = service_type
+        self.datetime = datetime
+        self.duration = duration
+        self.status = status
+        self.notes = notes
+        self.created_at = created_at
+        self.updated_at = updated_at
+        self.client_name = client_name
+        self.professional_name = professional_name
+
 def create_appointment(client_id, professional_id, service_type, datetime_obj, duration, notes=None):
-    cursor = db.get_cursor()
-    
-    sql = """
-    INSERT INTO appointments (client_id, professional_id, service_type, datetime, duration, status, notes)
-    VALUES (%s, %s, %s, %s, %s, %s, %s)
-    RETURNING id
-    """
-    cursor.execute(sql, (client_id, professional_id, service_type, datetime_obj, duration, "pending", notes))
-    
-    appointment_id = cursor.fetchone()[0]
-    return appointment_id
+    try:
+        with db.db_conn().cursor() as cursor:
+            sql = """
+            INSERT INTO appointments (client_id, professional_id, service_type, datetime, duration, status, notes)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
+            """
+            cursor.execute(sql, (client_id, professional_id, service_type, datetime_obj, duration, "pending", notes))
+            
+            appointment_id = cursor.fetchone()[0]
+            db.db_conn().commit()
+            return appointment_id
+    except Exception as e:
+        db.db_conn().rollback()
+        print(f"Error creating appointment: {e}")
+        return None
 
 def get_appointment(appointment_id):
     cursor = db.get_cursor()
@@ -45,7 +67,7 @@ def get_appointment(appointment_id):
 def get_user_appointments(user_id, user_type=None):
     cursor = db.get_cursor()
     
-    if user_type == 'client':
+    if user_type == 'Client':
         sql = """
         SELECT a.id, a.client_id, a.professional_id, a.service_type, a.datetime, a.duration, 
                a.status, a.notes, a.created_at, a.updated_at, u.username as professional_name
@@ -55,7 +77,7 @@ def get_user_appointments(user_id, user_type=None):
         ORDER BY a.datetime DESC
         """
         cursor.execute(sql, (user_id,))
-    elif user_type == 'professional':
+    elif user_type == 'Professional':
         sql = """
         SELECT a.id, a.client_id, a.professional_id, a.service_type, a.datetime, a.duration, 
                a.status, a.notes, a.created_at, a.updated_at, u.username as client_name
@@ -91,7 +113,7 @@ def get_user_appointments(user_id, user_type=None):
         }
         
         if len(row) > 10:
-            if user_type == 'client':
+            if user_type == 'Client':
                 appointment['professional_name'] = row[10]
             else:
                 appointment['client_name'] = row[10]
@@ -148,28 +170,35 @@ def update_appointment(appointment_id, service_type=None, datetime_obj=None, dur
     return True
 
 def delete_appointment(appointment_id):
-    cursor = db.get_cursor()
+    try:
+        cursor = db.get_cursor()
+        
+        # first i wanna check if there are any reports or comments associated with this appointment
+        sql = "SELECT COUNT(*) FROM reports WHERE appointment_id = %s"
+        cursor.execute(sql, (appointment_id,))
+        report_count = cursor.fetchone()[0]
+        
+        if report_count > 0:
+            return False
+        
+        sql = "SELECT COUNT(*) FROM comments WHERE appointment_id = %s"
+        cursor.execute(sql, (appointment_id,))
+        comment_count = cursor.fetchone()[0]
+        
+        if comment_count > 0:
+            return False
+        
+        # if theres no other related records, delete the appointment
+        sql = "DELETE FROM appointments WHERE id = %s"
+        cursor.execute(sql, (appointment_id,))
+        db.db_conn().commit()
+        
+        return True
     
-    # first i wanna check if there are any reports or comments associated with this appointment
-    sql = "SELECT COUNT(*) FROM reports WHERE appointment_id = %s"
-    cursor.execute(sql, (appointment_id,))
-    report_count = cursor.fetchone()[0]
-    
-    if report_count > 0:
+    except Exception as e:
+        db.db_conn().rollback()
+        print(f"Error deleting appointment: {e}")
         return False
-    
-    sql = "SELECT COUNT(*) FROM comments WHERE appointment_id = %s"
-    cursor.execute(sql, (appointment_id,))
-    comment_count = cursor.fetchone()[0]
-    
-    if comment_count > 0:
-        return False
-    
-    # if theres no other related records, delete the appointment
-    sql = "DELETE FROM appointments WHERE id = %s"
-    cursor.execute(sql, (appointment_id,))
-    
-    return True
 
 def get_professionals():
     cursor = db.get_cursor()
@@ -189,3 +218,132 @@ def get_professionals():
         })
     
     return professionals
+
+def get_all_appointments(limit=None):
+    """Get all appointments from the database"""
+    try:
+        with db.db_conn().cursor() as cursor:
+            query = """
+                SELECT a.*, c.username as client_name, p.username as professional_name 
+                FROM appointments a
+                JOIN users c ON a.client_id = c.id
+                JOIN users p ON a.professional_id = p.id
+                ORDER BY a.datetime DESC
+            """
+            if limit:
+                query += f" LIMIT {int(limit)}"
+            
+            cursor.execute(query)
+            appointments = cursor.fetchall()
+            
+            result = []
+            for appt in appointments:
+                appointment = Appointment(
+                    id=appt[0],
+                    client_id=appt[1],
+                    professional_id=appt[2],
+                    service_type=appt[3],
+                    datetime=appt[4],
+                    duration=appt[5],
+                    status=appt[6],
+                    notes=appt[7],
+                    created_at=appt[8],
+                    updated_at=appt[9],
+                    client_name=appt[10],
+                    professional_name=appt[11]
+                )
+                result.append(appointment)
+            return result
+    except Exception as e:
+        print(f"Error getting appointments: {e}")
+        return []
+
+def get_appointments_paginated(page=1, per_page=10, service_type=None, status=None):
+    """Get paginated appointments with optional filtering"""
+    try:
+        with db.db_conn().cursor() as cursor:
+            # Count total appointments for pagination
+            count_query = """
+                SELECT COUNT(*) FROM appointments a
+                JOIN users c ON a.client_id = c.id
+                JOIN users p ON a.professional_id = p.id
+                WHERE 1=1
+            """
+            
+            # Main query for data
+            query = """
+                SELECT a.*, c.username as client_name, p.username as professional_name 
+                FROM appointments a
+                JOIN users c ON a.client_id = c.id
+                JOIN users p ON a.professional_id = p.id
+                WHERE 1=1
+            """
+            
+            params = []
+            
+            # Add filters if provided
+            if service_type:
+                count_query += " AND a.service_type = %s"
+                query += " AND a.service_type = %s"
+                params.append(service_type)
+                
+            if status:
+                count_query += " AND a.status = %s"
+                query += " AND a.status = %s"
+                params.append(status)
+            
+            # Get total count
+            cursor.execute(count_query, params)
+            total = cursor.fetchone()[0]
+            
+            # Add pagination
+            query += " ORDER BY a.datetime DESC LIMIT %s OFFSET %s"
+            offset = (page - 1) * per_page
+            params.extend([per_page, offset])
+            
+            cursor.execute(query, params)
+            appointments = cursor.fetchall()
+            
+            result = []
+            for appt in appointments:
+                appointment = Appointment(
+                    id=appt[0],
+                    client_id=appt[1],
+                    professional_id=appt[2],
+                    service_type=appt[3],
+                    datetime=appt[4],
+                    duration=appt[5],
+                    status=appt[6],
+                    notes=appt[7],
+                    created_at=appt[8],
+                    updated_at=appt[9],
+                    client_name=appt[10],
+                    professional_name=appt[11]
+                )
+                result.append(appointment)
+                
+            # Calculate pagination info
+            total_pages = (total + per_page - 1) // per_page
+            has_next = page < total_pages
+            has_prev = page > 1
+            
+            return {
+                'appointments': result,
+                'total': total,
+                'page': page,
+                'per_page': per_page,
+                'total_pages': total_pages,
+                'has_next': has_next,
+                'has_prev': has_prev
+            }
+    except Exception as e:
+        print(f"Error getting paginated appointments: {e}")
+        return {
+            'appointments': [],
+            'total': 0,
+            'page': page,
+            'per_page': per_page,
+            'total_pages': 0,
+            'has_next': False,
+            'has_prev': False
+        }

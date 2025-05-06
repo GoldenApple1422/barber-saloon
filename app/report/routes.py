@@ -1,16 +1,17 @@
 from flask import render_template, redirect, url_for, flash
 from app.report.form import ReportForm, UpdateReportForm
 from app.report.report import * 
+from app.appointment.appointment import *
 from flask_login import login_required, current_user
-from __init__ import report
+from app.report.__init__ import report
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
 @report.route("/reports")
 @login_required
 def reports_view():
     if not current_user.is_admin:
-        flash('You cannot access these reports')
-        return redirect(url_for('main.home_view'))
+        flash('You cannot access these reports', 'warning')
+        return redirect(url_for('main.home'))
     reports = get_all_reports()
     return render_template("reports.html", reports = reports)
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -20,9 +21,10 @@ def reports_view():
 def report_view(id):
     condition = f'appointment_id = {id}'
     report = get_report(condition)
-    if current_user.id != report._author_id and not current_user.is_admin:
-        flash('You cannot access this report')
-        return redirect(url_for('main.home_view'))
+    appointment = get_appointment(id)
+    if (current_user.id != report._author_id or current_user.id != appointment['client_id'] or current_user.id != appointment['professional_id']) and not current_user.is_admin:
+        flash('You cannot access this report', 'warning')
+        return redirect(url_for('main.home'))
     form = UpdateReportForm()
     if not report:
         abort(404, description = f"oops report {id} does not exist" )
@@ -37,6 +39,11 @@ def report_view(id):
 @login_required
 def add_report_view(appoint_id):
     form = ReportForm()
+    condition = f'appointment_id = {appoint_id}'
+    report = get_report(condition)
+    if report:
+        flash('Report already exists', 'warning')
+        return redirect(url_for('report.report_view', id = appoint_id)) 
     if form.validate_on_submit():
         report = Report()
         report._appointment_id = appoint_id

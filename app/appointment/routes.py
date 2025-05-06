@@ -1,24 +1,28 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
 from flask_login import login_required, current_user
 from app.appointment.forms import AppointmentForm, UpdateAppointmentForm
-from winter2025webdev3project.app.appointment.appointment import (create_appointment, get_appointment, get_user_appointments,
+from app.appointment.appointment import (create_appointment, get_appointment, get_user_appointments,
                               update_appointment, delete_appointment, get_professionals)
-from models.user import get_user
+from app.user.user import get_user
+from models.database import db  # Added the missing import
 from datetime import datetime
 
 appointment = Blueprint('appointment', __name__, template_folder='templates')
 
-@appointment.route('/appointments')
+@appointment.route('/appointments')  # Added the missing route decorator
 @login_required
 def list_appointments():
     user_type = current_user.user_type
-    appointments = get_user_appointments(current_user.id, user_type)
+    cursor = db.get_cursor()
+    cursor.execute("SELECT id FROM users WHERE username = %s", (current_user.id,))
+    user_id = cursor.fetchone()[0]  # Get the numeric ID
+    
+    appointments = get_user_appointments(user_id, user_type)
     return render_template('appointments.html', appointments=appointments)
 
 @appointment.route('/appointment/new', methods=['GET', 'POST'])
 @login_required
-def create_new_appointment(): # SHOULD REDIRECT TO LIST OF APPOINTMENTS!!!!!!!
-
+def create_new_appointment():
     # check to allow only the clients to create appointments
     if current_user.user_type != 'Client':
         flash('Only clients can book appointments', 'warning')
@@ -28,11 +32,20 @@ def create_new_appointment(): # SHOULD REDIRECT TO LIST OF APPOINTMENTS!!!!!!!
     
     # to get the list of professionals
     professionals = get_professionals()
+    if not professionals:
+        flash('No professionals available for booking.', 'warning')
+        return redirect(url_for('appointment.list_appointments'))
+    
     form.professional_id.choices = [(p['id'], p['username']) for p in professionals]
     
     if form.validate_on_submit():
+        # Get user ID from username
+        cursor = db.get_cursor()
+        cursor.execute("SELECT id FROM users WHERE username = %s", (current_user.id,))
+        user_id = cursor.fetchone()[0]
+        
         appointment_id = create_appointment(
-            client_id=current_user.id,
+            client_id=user_id,  # Use numeric ID instead of username
             professional_id=form.professional_id.data,
             service_type=form.service_type.data,
             datetime_obj=form.appointment_date.data,
@@ -54,14 +67,25 @@ def view_appointment(appointment_id):
         flash('Appointment not found', 'danger')
         return redirect(url_for('appointment.list_appointments'))
     
-    # Check if user is authorized to view this appointment
-    if current_user.id != appointment_data['client_id'] and current_user.id != appointment_data['professional_id'] and not current_user.is_admin:
+    # check if user is authorized to view this appointment
+    # get user ID from username
+    cursor = db.get_cursor()
+    cursor.execute("SELECT id FROM users WHERE username = %s", (current_user.id,))
+    user_id = cursor.fetchone()[0]
+    
+    if user_id != appointment_data['client_id'] and user_id != appointment_data['professional_id'] and not current_user.is_admin:
         flash('You are not authorized to view this appointment', 'danger')
         return redirect(url_for('appointment.list_appointments'))
     
-    # Get client and professional info
-    client = get_user(appointment_data['client_id'])
-    professional = get_user(appointment_data['professional_id'])
+    # get client and professional info - use username lookup instead of ID
+    cursor = db.get_cursor()
+    cursor.execute("SELECT username FROM users WHERE id = %s", (appointment_data['client_id'],))
+    client_username = cursor.fetchone()[0]
+    client = get_user(client_username)
+    
+    cursor.execute("SELECT username FROM users WHERE id = %s", (appointment_data['professional_id'],))
+    professional_username = cursor.fetchone()[0]
+    professional = get_user(professional_username)
     
     return render_template('view_appointment.html', 
                            appointment=appointment_data,
@@ -77,8 +101,13 @@ def update_existing_appointment(appointment_id):
         flash('Appointment not found', 'danger')
         return redirect(url_for('appointment.list_appointments'))
     
+    # Get user ID from username
+    cursor = db.get_cursor()
+    cursor.execute("SELECT id FROM users WHERE username = %s", (current_user.id,))
+    user_id = cursor.fetchone()[0]
+    
     # this is to check if user is authorized to update this appointment
-    if current_user.id != appointment_data['client_id'] and current_user.id != appointment_data['professional_id'] and not current_user.is_admin:
+    if user_id != appointment_data['client_id'] and user_id != appointment_data['professional_id'] and not current_user.is_admin:
         flash('You are not authorized to update this appointment', 'danger')
         return redirect(url_for('appointment.list_appointments'))
     
@@ -118,13 +147,18 @@ def delete_existing_appointment(appointment_id):
         flash('Appointment not found', 'danger')
         return redirect(url_for('appointment.list_appointments'))
     
+    # Get user ID from username
+    cursor = db.get_cursor()
+    cursor.execute("SELECT id FROM users WHERE username = %s", (current_user.id,))
+    user_id = cursor.fetchone()[0]
+    
     # this is to check if user is authorized to delete this appointment
-    if current_user.id != appointment_data['client_id'] and not current_user.is_admin:
+    if user_id != appointment_data['client_id'] and not current_user.is_admin:
         flash('You are not authorized to delete this appointment', 'danger')
         return redirect(url_for('appointment.list_appointments'))
     
     # now this is to check if appointment status allows deletion (can't delete completed appointments)
-    if appointment_data['status'] == 'completed':
+    if appointment_data['status'].lower() == 'completed':
         flash('Completed appointments cannot be deleted', 'warning')
         return redirect(url_for('appointment.view_appointment', appointment_id=appointment_id))
     
