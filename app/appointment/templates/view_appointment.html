@@ -59,6 +59,10 @@
         <a href="{{ url_for('report.add_report_view', appoint_id=appointment.id) }}" class="btn btn-primary">
             Create Report
         </a>
+        {% else %}
+        <a href="{{ url_for('report.report_view', appoint_id=appointment.id) }}" class="btn btn-primary">
+            View Report
+        </a>
         {% endif %}
         
         <div class="detail-row">

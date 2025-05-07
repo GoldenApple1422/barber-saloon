@@ -5,12 +5,12 @@ from models.database import db
 from __init__ import api
 from flask_jwt_extended import jwt_required, get_jwt_identity
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/")
+@api.route("/api")
 def documentation():
     return render_template("api_doc.html")
+
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/appointments", methods=['GET'])
-@jwt_required()
+@api.route("/apiappointments", methods=['GET'])
 def list_appointments():
     appointments = []
     query = "select * from appointments"
@@ -39,7 +39,7 @@ def list_appointments():
     return jsonify(appointments), 200
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/appointments/<id>", methods=['GET'])
+@api.route("/apiappointments/<id>", methods=['GET'])
 @jwt_required()
 def list_appointment(id):
     appointments = get_appointment(id)
@@ -47,7 +47,7 @@ def list_appointment(id):
         return jsonify ({'error': 'no appointments'}), 404
     return jsonify(appointments), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/users", methods = ['GET'])
+@api.route("/apiusers", methods = ['GET'])
 @jwt_required()
 def list_users():
     users = get_all_users()
@@ -55,7 +55,7 @@ def list_users():
         return jsonify ({'error': 'no users'}), 404
     return jsonify(users), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/users/<username>", methods = ['GET'])
+@api.route("/apiusers/<username>", methods = ['GET'])
 @jwt_required()
 def list_user(username):
     user = get_user(username)

@@ -4,7 +4,7 @@ from __init__ import api
 from datetime import timedelta
 from flask_jwt_extended import create_access_token
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/login", methods=['POST'])
+@api.route("/apilogin", methods=['POST'])
 def api_login():
     data = request.get_json()
     username = data.get('username')

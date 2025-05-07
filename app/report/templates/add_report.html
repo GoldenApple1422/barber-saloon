@@ -4,6 +4,8 @@
     <h1>Add a new report to the appointment</h1>
 {% endblock %}
 {% block right_column %}
+    <div class = "form">
+
     <form method="POST" autocomplete="on">
 
         {{ form.hidden_tag() }}
@@ -14,4 +16,5 @@
         {{ form.submit (class="button")}}
 
     </form>
+    </div>
 {% endblock %}
