@@ -634,6 +634,17 @@
     margin-bottom: 0.5rem;
     white-space: pre-wrap;
   }
+  .report_button{
+    background-color : var(--accent-color);
+    width: 100%;
+  }
+  #report-buttons{
+    margin: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    
+  }
   
   .star-rating {
     display: flex;

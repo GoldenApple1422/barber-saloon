@@ -1,8 +1,11 @@
 {% extends 'base.html' %}
 {% block left_column %}
     <h2>Report Page</h2>
-    <button>Update Report</button>
-    <button>Delete Report</button>
+    <div id="report-buttons">
+       <a href="{{url_for('report.update_report_view', appoint_id = report._appointment_id)}}"><button class = "report_button">Update</button></a>
+        <a href="#"><button class = "report_button">Delete</button></a>
+    </div>
+    
 
 {% endblock %}
 {% block right_column %}
@@ -10,9 +13,11 @@
         <p>Appointment id: {{report._appointment_id}}</p>
         <p>ID: {{report._id }}</p>
         <p>Author id: {{report._author_id }}</p>
-        <p>Content: {{report._content }} </p>
+        <p>Content:</p>
+        <p class = "report-content">{{report._content }} </p>
         <p>Rating: {{report._rating }}/10</p>
-        <p>Response: {{report._response }} </p>
+        <p>Response: </p>
+        <p class = "report-response">{{report._response }} </p>
         <p>Created At: {{report._created_at.strftime('%Y-%m-%d %H:%M') }}</p>
         <p>Last updated At: {{report._updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
     </div>

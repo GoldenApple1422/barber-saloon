@@ -33,13 +33,7 @@ def report_view(appoint_id):
     if not can_access_report(current_user, user_data, appointment):
         flash('You cannot access this report', 'warning')
         return redirect(url_for('main.home'))
-    form = UpdateReportForm()
-    
-    if form.validate_on_submit():
-        update_report(form.content.data,form.rating.data, form.response.data, report._id)
-        flash('Added response', 'success')
-        return render_template('report.html', report = get_report(appoint_id), form = form, is_admin = current_user.is_admin, is_professional = current_user.id == appointment['professional_id'] )
-    return render_template('report.html', report = report, form = form, is_admin = current_user.is_admin, is_professional = current_user.id == appointment['professional_id'])
+    return render_template('report.html', report = report, is_admin = current_user.is_admin, is_professional = current_user.id == appointment['professional_id'])
 
 def can_access_report(current_user, user_data, appointment):
     if current_user.is_admin:
@@ -71,4 +65,24 @@ def delete_appointment_report(appoint_id):
     report = get_report(appoint_id)
     delete_report(report)
 
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+@report.route('/update/<appoint_id>', methods=['GET', 'POST'])
+def update_report_view(appoint_id):
+    report = get_report(appoint_id)
+    if not report:
+        flash('Report does not exist')
+        return redirect(url_for('main.home'))
+    appointment = get_appointment(appoint_id)
+    form = UpdateReportForm()
+    if form.validate_on_submit():
+        response = form.response.data
+        content = form.content.data
+        if response is None or not response:
+            response = report._response
+        if content is None or not content:
+            content = report._content
+        update_report(content,form.rating.data, response, report._id)
+        flash('Updated report', 'success')
+        return render_template('report.html', report = get_report(appoint_id), is_admin = current_user.is_admin, is_professional = current_user.id == appointment['professional_id'] )
+    return render_template('update_report.html', form=form, report=report,is_admin = current_user.is_admin, is_professional = current_user.id == appointment['professional_id'])
 
