@@ -1,21 +1,25 @@
 {% extends "base.html" %}
 
+{% block title %}CARV Salon - Choose Account Type{% endblock %}
+
 {% block left_column %}
     <h2>Register Page</h2>
 {% endblock %}
 
 {% block right_column %}
-    <div>
+    <div class="account-type-container">
         <h1>Account Type</h1>
         
-        <div>
-            <div>
+        <div class="account-type-options">
+            <div class="account-type-option">
                 <h3>Client</h3>
+                <p>Register as a client to book salon appointments</p>
                 <a href="{{ url_for('user.register') }}" class="btn">Client</a>
             </div>
             
-            <div>
+            <div class="account-type-option">
                 <h3>Professional</h3>
+                <p>Register as a professional to offer salon services</p>
                 <a href="{{ url_for('user.register_professional') }}" class="btn">Professional</a>
             </div>
         </div>

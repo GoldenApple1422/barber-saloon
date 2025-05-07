@@ -3,32 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Hair Salon{% endblock %}</title>
+    <title>{% block title %}CARV Salon{% endblock %}</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cal+Sans:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='style/main.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
     <header>
-        <div class="logo">
-            <h1>Hair Salon</h1>
-        </div>
-        <nav>
-            <ul class="main-nav">
-                <li><a href="{{ url_for('main.home') }}">Home</a></li>
-                <li><a href="{{ url_for('appointment.list_appointments') }}">Appointments</a></li>
-                {% if current_user.is_authenticated %}
-                    {% if current_user.is_admin %}
-                        <li><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+        <div class="container">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='images/logo.PNG') }}" alt="CARV Salon Logo">
+            </div>
+            <nav>
+                <ul class="main-nav">
+                    <li><a href="{{ url_for('main.home') }}">Home</a></li>
+                    <li><a href="{{ url_for('appointment.list_appointments') }}">Appointments</a></li>
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_admin %}
+                            <li><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+                        {% endif %}
+                        <li><a href="{{ url_for('user.profile') }}">Profile</a></li>
+                        <li><a href="{{ url_for('user.logout') }}">Logout</a></li>
+                        <li><a href="{{ url_for('api_bp.documentation')}}">API</a></li>
+                    {% else %}
+                        <li><a href="{{ url_for('user.login') }}">Login</a></li>
+                        <li><a href="{{ url_for('user.register_choose') }}">Register</a></li>
                     {% endif %}
-                    <li><a href="{{ url_for('user.profile') }}">Profile</a></li>
-                    <li><a href="{{ url_for('user.logout') }}">Logout</a></li>
-                    <li><a href="{{ url_for('api_bp.documentation')}}">API</a></li>
-                {% else %}
-                    <li><a href="{{ url_for('user.login') }}">Login</a></li>
-                    <li><a href="{{ url_for('user.register_choose') }}">Register</a></li>
-                {% endif %}
-            </ul>
-        </nav>
+                </ul>
+            </nav>
+        </div>
     </header>
 
     <main>
@@ -45,7 +48,7 @@
                 {% endwith %}
             </div>
 
-            <div class="content">
+            <div class="content {% block content_class %}{% endblock %}">
                 <div class="left-column">
                     {% block left_column %}{% endblock %}
                 </div>
@@ -58,7 +61,7 @@
 
     <footer>
         <div class="container">
-            <p>&copy; {{ current_year }} Hair Salon. All rights reserved.</p>
+            <p>&copy; {{ current_year }} CARV Salon. All rights reserved.</p>
         </div>
     </footer>
 </body>
