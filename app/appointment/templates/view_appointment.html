@@ -55,6 +55,12 @@
             </div>
         {% endif %}
         
+        {% if show_report_button %}
+        <a href="{{ url_for('report.add_report_view', appoint_id=appointment.id) }}" class="btn btn-primary">
+            Create Report
+        </a>
+        {% endif %}
+        
         <div class="detail-row">
             <div class="detail-label">Created:</div>
             <div class="detail-value">{{ appointment.created_at.strftime('%Y-%m-%d %H:%M') }}</div>

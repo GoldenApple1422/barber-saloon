@@ -39,13 +39,13 @@ def create_new_appointment():
     form.professional_id.choices = [(p['id'], p['username']) for p in professionals]
     
     if form.validate_on_submit():
-        # Get user ID from username
+        # get user ID from username
         cursor = db.get_cursor()
         cursor.execute("SELECT id FROM users WHERE username = %s", (current_user.id,))
         user_id = cursor.fetchone()[0]
         
         appointment_id = create_appointment(
-            client_id=user_id,  # Use numeric ID instead of username
+            client_id=user_id,  # use numeric ID instead of username
             professional_id=form.professional_id.data,
             service_type=form.service_type.data,
             datetime_obj=form.appointment_date.data,
@@ -54,7 +54,7 @@ def create_new_appointment():
         )
         
         flash('Appointment booked successfully!', 'success')
-        return redirect(url_for('appointment.view_appointment', appointment_id=appointment_id))
+        return redirect(url_for('appointment.list_appointments'))
     
     return render_template('create_appointment.html', form=form)
 
@@ -86,6 +86,15 @@ def view_appointment(appointment_id):
     cursor.execute("SELECT username FROM users WHERE id = %s", (appointment_data['professional_id'],))
     professional_username = cursor.fetchone()[0]
     professional = get_user(professional_username)
+    
+    # to only show the report button for clients and completed appointments
+    show_report_button = False
+    if user_id == appointment_data['client_id'] and appointment_data['status'].lower() == 'completed':
+        # Check if report already exists
+        cursor = db.get_cursor()
+        cursor.execute("SELECT COUNT(*) FROM reports WHERE appointment_id = %s", (appointment_id,))
+        report_count = cursor.fetchone()[0]
+        show_report_button = (report_count == 0)
     
     return render_template('view_appointment.html', 
                            appointment=appointment_data,
