@@ -19,6 +19,18 @@ class Report():
         self._created_at = created_at
         self._updated_at = updated_at
 
+    def to_dict(self):
+        return {
+            "id": self._id,
+            "appointment_id": self._appointment_id,
+            "author_id": self._author_id,
+            "content": self._content,
+            "rating": self._rating,
+            "response": self._response,
+            "created_at": self._created_at,
+            "updated_at": self._updated_at
+        }
+
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 def get_all_reports():
     query = f'Select * from reports'

@@ -1,16 +1,17 @@
 from app.appointment.appointment import *
 from app.user.user import *
+from app.report.report import *
 from flask import jsonify, request, render_template
 from models.database import db
-from __init__ import api
+from . import api_bp
 from flask_jwt_extended import jwt_required, get_jwt_identity
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/api")
+@api_bp.route("/documentation")
 def documentation():
     return render_template("api_doc.html")
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/apiappointments", methods=['GET'])
+@api_bp.route("/appointments", methods=['GET'])
 def list_appointments():
     appointments = []
     query = "select * from appointments"
@@ -39,7 +40,7 @@ def list_appointments():
     return jsonify(appointments), 200
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/apiappointments/<id>", methods=['GET'])
+@api_bp.route("/appointments/<id>", methods=['GET'])
 @jwt_required()
 def list_appointment(id):
     appointments = get_appointment(id)
@@ -47,18 +48,58 @@ def list_appointment(id):
         return jsonify ({'error': 'no appointments'}), 404
     return jsonify(appointments), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/apiusers", methods = ['GET'])
-@jwt_required()
+@api_bp.route("/users", methods = ['GET'])
 def list_users():
-    users = get_all_users()
-    if not users or len(users) == 0:
+    users_data = get_all_users()
+    users = []
+    if not users_data or len(users_data) == 0:
         return jsonify ({'error': 'no users'}), 404
+    for use in users_data:
+        user = {
+            'username': use.username,
+            'email': use.email,
+            'password': use.hash,
+            'user_type': use.user_type,
+            'is_admin': use.is_admin,
+            'admin_type': use.admin_type,
+            'profile_pic': use.profile_pic,
+            'is_flagged': use.is_flagged,
+            'is_warned': use.is_warned,
+            'created_at': use.created_at,
+            'updated_at': use.updated_at
+        }
+        users.append(user) 
+
     return jsonify(users), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/apiusers/<username>", methods = ['GET'])
+@api_bp.route("/users/<username>", methods = ['GET'])
 @jwt_required()
 def list_user(username):
-    user = get_user(username)
-    if not user:
+    use = get_user(username)
+    if not use:
         return jsonify ({'error': 'no user'}), 404
+    user = {
+            'username': use.username,
+            'email': use.email,
+            'password': use.hash,
+            'user_type': use.user_type,
+            'is_admin': use.is_admin,
+            'admin_type': use.admin_type,
+            'profile_pic': use.profile_pic,
+            'is_flagged': use.is_flagged,
+            'is_warned': use.is_warned,
+            'created_at': use.created_at,
+            'updated_at': use.updated_at
+        }
     return jsonify(user), 200
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+@api_bp.route("/reports", methods = ['GET'])
+def list_reports():
+    reports = []
+    repor = get_all_reports()
+    if not repor or len(repor) == 0:
+        return jsonify ({'error': 'no reports'}), 404
+    for repo in repor:
+        report = repo.to_dict()
+        reports.append(report)
+    return jsonify(reports), 200

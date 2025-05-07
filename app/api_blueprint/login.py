@@ -1,10 +1,10 @@
 from app.user.user import *
 from flask import jsonify, request
-from __init__ import api
+from . import api_bp
 from datetime import timedelta
 from flask_jwt_extended import create_access_token
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@api.route("/apilogin", methods=['POST'])
+@api_bp.route("/login", methods=['POST'])
 def api_login():
     data = request.get_json()
     username = data.get('username')

@@ -32,10 +32,10 @@ def create_app():
     from app.appointment.routes import appointment
     from app.report.routes import report
     from app.administration import admin
-    from app.api.__init__ import api
+    from app.api_blueprint import api_bp
     from app.user.user import get_user
     
-    app.register_blueprint(api, url_prefix='/api')
+    app.register_blueprint(api_bp)
     app.register_blueprint(user)
     app.register_blueprint(main)
     app.register_blueprint(appointment)

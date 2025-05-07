@@ -22,6 +22,7 @@
                     {% endif %}
                     <li><a href="{{ url_for('user.profile') }}">Profile</a></li>
                     <li><a href="{{ url_for('user.logout') }}">Logout</a></li>
+                    <li><a href="{{ url_for('api_bp.documentation')}}">API</a></li>
                 {% else %}
                     <li><a href="{{ url_for('user.login') }}">Login</a></li>
                     <li><a href="{{ url_for('user.register_choose') }}">Register</a></li>
