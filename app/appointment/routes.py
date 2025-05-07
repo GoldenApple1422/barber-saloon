@@ -87,19 +87,20 @@ def view_appointment(appointment_id):
     professional_username = cursor.fetchone()[0]
     professional = get_user(professional_username)
     
-    # to only show the report button for clients and completed appointments
     show_report_button = False
-    if user_id == appointment_data['client_id'] and appointment_data['status'].lower() == 'completed':
-        # Check if report already exists
+    
+    if user_id == appointment_data['client_id']:  # Only the client can create a report
+        # check if report already exists
         cursor = db.get_cursor()
         cursor.execute("SELECT COUNT(*) FROM reports WHERE appointment_id = %s", (appointment_id,))
         report_count = cursor.fetchone()[0]
-        show_report_button = (report_count == 0)
+        show_report_button = (report_count == 0)  # Show button if no report exists
     
     return render_template('view_appointment.html', 
                            appointment=appointment_data,
                            client=client,
-                           professional=professional)
+                           professional=professional,
+                           show_report_button=show_report_button)
 
 @appointment.route('/appointment/<int:appointment_id>/update', methods=['GET', 'POST'])
 @login_required
