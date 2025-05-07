@@ -1,31 +1,19 @@
 {% extends 'base.html' %}
 {% block left_column %}
-<div class="report_details">
-    <p>Appointment id: {{report._appointment_id}}</p>
-    <p>ID: {{report._id }}</p>
-    <p>Author id: {{report._author_id }}</p>
-    <p>Content: {{report._content }} </p>
-    <p>Rating: {{report._rating }}/10</p>
-    <p>Response: {{report._response }} </p>
-    <p>Created At: {{report._created_at.strftime('%Y-%m-%d %H:%M') }}</p>
-    <p>Last updated At: {{report._updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
-</div>
+    <h2>Report Page</h2>
+    <button>Update Report</button>
+    <button>Delete Report</button>
 
 {% endblock %}
 {% block right_column %}
-    <div class="form">
-    <h1>Modify this report</h1>
-    <form method="POST" autocomplete="on">
-
-        {{ form.hidden_tag() }}
-
-        {{ form.content (class = "form-field", placeholder="Enter New Content", value=report._content) }}
-        {{ form.rating (class = "form-field", placeholder="Enter New Rating", value=report._rating )}}
-        {% if is_professional or is_admin %}
-            {{ form.response (class = "form-field", placeholder="Enter New Response", value=report._response)}}
-        {% endif %}
-        {{ form.submit (class="button")}}
-
-    </form>
-</div>
+    <div class="report_details">
+        <p>Appointment id: {{report._appointment_id}}</p>
+        <p>ID: {{report._id }}</p>
+        <p>Author id: {{report._author_id }}</p>
+        <p>Content: {{report._content }} </p>
+        <p>Rating: {{report._rating }}/10</p>
+        <p>Response: {{report._response }} </p>
+        <p>Created At: {{report._created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        <p>Last updated At: {{report._updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    </div>
 {% endblock %}

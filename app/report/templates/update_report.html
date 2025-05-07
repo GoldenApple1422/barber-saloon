@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block left_column %}
+<h2>Current details</h2>
+<div class="report_details">
+    <p>Content: {{report._content }} </p>
+    <p>Rating: {{report._rating }}/10</p>
+    <p>Created At: {{report._created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    <p>Last updated At: {{report._updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+</div>
+
+{% endblock %}
+{% block right_column %}
+    <div class="form">
+    <h1>Modify this report</h1>
+    <form method="POST" autocomplete="on">
+
+        {{ form.hidden_tag() }}
+
+        {{ form.content (class = "form-field", placeholder="Enter New Content", value=report._content) }}
+        {{ form.rating (class = "form-field", placeholder="Enter New Rating", value=report._rating )}}
+        {% if is_professional or is_admin %}
+            {{ form.response (class = "form-field", placeholder="Enter New Response", value=report._response)}}
+        {% endif %}
+        {{ form.submit (class="button")}}
+
+    </form>
+</div>
+{% endblock %}

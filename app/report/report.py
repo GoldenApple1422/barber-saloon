@@ -1,5 +1,6 @@
 from models.database import db
 from app.user.user import *
+import pdb
 
 class Report():
     # def __init__(self, appoint_id, content, rating, author_id ):
@@ -58,8 +59,12 @@ def get_report(appoint_id):
     query = f'Select * from reports where appointment_id = %s'
     with db.get_cursor() as curr:
         try:
-            res = curr.execute(query, appoint_id)
+            # pdb.set_trace()
+            res = curr.execute(query, (appoint_id,))
+            # pdb.set_trace()
             report_data = curr.fetchone()
+            # pdb.set_trace()
+
             _id = report_data[0]
             _appointment_id = report_data[1]
             _author_id = report_data[2]
@@ -68,6 +73,8 @@ def get_report(appoint_id):
             _response = report_data[5]
             _created_at = report_data[6]
             _updated_at = report_data[7]
+            # pdb.set_trace()
+
             report = Report(_id, _appointment_id, _author_id, _content, _rating, _response, _created_at, _updated_at)
             return report
         except Exception as e:
@@ -103,7 +110,7 @@ def delete_report(report):
     query = "delete from reports where id = %s"
     with db.get_cursor() as curr:
         try:
-            curr.execute(query, (report._id))
+            curr.execute(query, (report._id,))
             db.db_conn().commit()
             return 0
         except Exception as e:
