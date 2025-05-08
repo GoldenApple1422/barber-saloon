@@ -21,19 +21,59 @@
     <div class="admin-content">
         <h1>Report Management</h1>
         
-        <div class="search-filter">
-            <form method="GET" action="{{ url_for('admin.manage_reports') }}">
-                <input type="text" name="search" placeholder="Search reports..." value="{{ request.args.get('search', '') }}">
-                <select name="rating">
-                    <option value="">All Ratings</option>
-                    <option value="1" {% if request.args.get('rating') == '1' %}selected{% endif %}>1 Star</option>
-                    <option value="2" {% if request.args.get('rating') == '2' %}selected{% endif %}>2 Stars</option>
-                    <option value="3" {% if request.args.get('rating') == '3' %}selected{% endif %}>3 Stars</option>
-                    <option value="4" {% if request.args.get('rating') == '4' %}selected{% endif %}>4 Stars</option>
-                    <option value="5" {% if request.args.get('rating') == '5' %}selected{% endif %}>5 Stars</option>
-                </select>
-                <button type="submit">Search</button>
-            </form>
+        <div class="filter-container">
+            <button id="toggle-filter" class="btn btn-secondary">Show/Hide Filters</button>
+            <div id="filter-form" class="filter-form"
+                 data-has-filters="{{ 'true' if request.args.get('author_id') or request.args.get('appointment_id') or request.args.get('rating') or request.args.get('date_from') or request.args.get('date_to') else 'false' }}">
+                <form method="GET" action="{{ url_for('admin.manage_reports') }}">
+                    <div class="filter-grid">
+                        <div class="filter-item">
+                            <label for="author_id">Author:</label>
+                            <select id="author_id" name="author_id">
+                                {% for choice in form.author_id.choices %}
+                                    <option value="{{ choice[0] }}" {% if request.args.get('author_id') == choice[0] %}selected{% endif %}>{{ choice[1] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="filter-item">
+                            <label for="appointment_id">Appointment:</label>
+                            <select id="appointment_id" name="appointment_id">
+                                {% for choice in form.appointment_id.choices %}
+                                    <option value="{{ choice[0] }}" {% if request.args.get('appointment_id') == choice[0] %}selected{% endif %}>{{ choice[1] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="filter-item">
+                            <label for="rating">Rating:</label>
+                            <select id="rating" name="rating">
+                                <option value="">All Ratings</option>
+                                <option value="1" {% if request.args.get('rating') == '1' %}selected{% endif %}>1 Star</option>
+                                <option value="2" {% if request.args.get('rating') == '2' %}selected{% endif %}>2 Stars</option>
+                                <option value="3" {% if request.args.get('rating') == '3' %}selected{% endif %}>3 Stars</option>
+                                <option value="4" {% if request.args.get('rating') == '4' %}selected{% endif %}>4 Stars</option>
+                                <option value="5" {% if request.args.get('rating') == '5' %}selected{% endif %}>5 Stars</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-item">
+                            <label for="date_from">From Date:</label>
+                            <input type="date" id="date_from" name="date_from" value="{{ request.args.get('date_from', '') }}">
+                        </div>
+                        
+                        <div class="filter-item">
+                            <label for="date_to">To Date:</label>
+                            <input type="date" id="date_to" name="date_to" value="{{ request.args.get('date_to', '') }}">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">Apply Filters</button>
+                        <a href="{{ url_for('admin.manage_reports') }}" class="btn btn-secondary">Clear Filters</a>
+                    </div>
+                </form>
+            </div>
         </div>
         
         <table class="data-table">
@@ -98,4 +138,31 @@
             </tbody>
         </table>
     </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var toggleBtn = document.getElementById('toggle-filter');
+        var filterForm = document.getElementById('filter-form');
+        
+        // Show/hide filter form on button click
+        toggleBtn.addEventListener('click', function() {
+            if (filterForm.style.display === 'none' || filterForm.style.display === '') {
+                filterForm.style.display = 'block';
+            } else {
+                filterForm.style.display = 'none';
+            }
+        });
+        
+        // If any filters are applied, show the form by default
+        var hasFilters = filterForm.dataset.hasFilters === 'true';
+        
+        if (hasFilters) {
+            filterForm.style.display = 'block';
+        } else {
+            filterForm.style.display = 'none';
+        }
+    });
+</script>
 {% endblock %}

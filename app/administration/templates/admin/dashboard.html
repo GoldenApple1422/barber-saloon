@@ -1,16 +1,20 @@
 {% extends "base.html" %}
 
-{% block title %}Admin Dashboard - Hair Salon{% endblock %}
+{% block title %}Admin Dashboard - CARV Salon{% endblock %}
 
 {% block left_column %}
     <h2>Admin Dashboard</h2>
     <div class="admin-menu">
         <ul>
-            <li><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('admin.dashboard') }}" class="active">Dashboard</a></li>
+            {% if admin_type in ['Admin_user', 'Admin_super'] %}
             <li><a href="{{ url_for('admin.manage_users') }}">User Management</a></li>
+            {% endif %}
+            {% if admin_type in ['Admin_Appoint', 'Admin_super'] %}
             <li><a href="{{ url_for('admin.manage_appointments') }}">Appointment Management</a></li>
             <li><a href="{{ url_for('admin.manage_reports') }}">Report Management</a></li>
-            {% if current_user.admin_type == 'Admin_super' %}
+            {% endif %}
+            {% if admin_type == 'Admin_super' %}
             <li><a href="{{ url_for('admin.view_logs') }}">Admin Logs</a></li>
             {% endif %}
         </ul>
@@ -20,83 +24,110 @@
 {% block right_column %}
     <div class="admin-dashboard">
         <h1>Welcome, {{ current_user.username }}</h1>
-        <p>Admin Type: {{ current_user.admin_type }}</p>
+        <p>Admin Type: <span class="badge badge-info">{{ admin_type }}</span></p>
         
         <div class="dashboard-stats">
+            {% if admin_type in ['Admin_user', 'Admin_super'] %}
             <div class="stat-card">
-                <h3>Users</h3>
-                <p class="stat-value">{{ stats.users|default(0) }}</p>
+                <h3>Total Users</h3>
+                <p class="stat-value">{{ user_count }}</p>
                 <a href="{{ url_for('admin.manage_users') }}" class="stat-link">Manage Users</a>
             </div>
             
             <div class="stat-card">
+                <h3>Clients</h3>
+                <p class="stat-value">{{ client_count }}</p>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Professionals</h3>
+                <p class="stat-value">{{ professional_count }}</p>
+            </div>
+            
+            {% if admin_type == 'Admin_super' %}
+            <div class="stat-card">
+                <h3>Admins</h3>
+                <p class="stat-value">{{ admin_count }}</p>
+            </div>
+            {% endif %}
+            {% endif %}
+            
+            {% if admin_type in ['Admin_Appoint', 'Admin_super'] %}
+            <div class="stat-card">
                 <h3>Appointments</h3>
-                <p class="stat-value">{{ stats.appointments|default(0) }}</p>
+                <p class="stat-value">{{ appointment_count }}</p>
                 <a href="{{ url_for('admin.manage_appointments') }}" class="stat-link">Manage Appointments</a>
             </div>
             
             <div class="stat-card">
-                <h3>Reports</h3>
-                <p class="stat-value">{{ stats.reports|default(0) }}</p>
-                <a href="{{ url_for('admin.manage_reports') }}" class="stat-link">Manage Reports</a>
-            </div>
-        </div>
-        
-        <div class="dashboard-sections">
-            <div class="dashboard-section">
-                <h2>Recent Users</h2>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Username</th>
-                            <th>User Type</th>
-                            <th>Created</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for user in recent_users|default([]) %}
-                        <tr>
-                            <td>{{ user.id }}</td>
-                            <td>{{ user.username }}</td>
-                            <td>{{ user.user_type }}</td>
-                            <td>{{ user.created_at }}</td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="4">No recent users</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <h3>Pending</h3>
+                <p class="stat-value">{{ pending_count }}</p>
             </div>
             
+            <div class="stat-card">
+                <h3>Completed</h3>
+                <p class="stat-value">{{ completed_count }}</p>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Reports</h3>
+                <p class="stat-value">{{ report_count }}</p>
+                <a href="{{ url_for('admin.manage_reports') }}" class="stat-link">Manage Reports</a>
+            </div>
+            {% endif %}
+        </div>
+        
+        {% if admin_type == 'Admin_super' and recent_logs %}
+        <div class="dashboard-section">
+            <h2>Recent Admin Activities</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Admin</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Date/Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr>
+                        <td>{{ log[1] }}</td>
+                        <td>{{ log[2] }}</td>
+                        <td>{{ log[3] }} #{{ log[4] }}</td>
+                        <td>{{ log[6].strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="mt-2">
+                <a href="{{ url_for('admin.view_logs') }}" class="btn btn-primary">View All Logs</a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="dashboard-sections mt-4">
             <div class="dashboard-section">
-                <h2>Recent Appointments</h2>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Service</th>
-                            <th>Date/Time</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for appointment in recent_appointments|default([]) %}
-                        <tr>
-                            <td>{{ appointment.id }}</td>
-                            <td>{{ appointment.service_type }}</td>
-                            <td>{{ appointment.datetime }}</td>
-                            <td>{{ appointment.status }}</td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="4">No recent appointments</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <h2>Admin Access Guide</h2>
+                <div class="p-3">
+                    <h4>Your permissions as {{ admin_type }}:</h4>
+                    <ul class="mt-2">
+                        {% if admin_type == 'Admin_user' %}
+                        <li>Manage regular users (clients and professionals)</li>
+                        <li>Flag or warn problematic users</li>
+                        <li>Edit user information</li>
+                        {% elif admin_type == 'Admin_Appoint' %}
+                        <li>Manage all appointments</li>
+                        <li>Edit appointment details</li>
+                        <li>Manage all reports</li>
+                        {% elif admin_type == 'Admin_super' %}
+                        <li>Manage ALL users (including other admins)</li>
+                        <li>Delete user accounts</li>
+                        <li>Manage all appointments and reports</li>
+                        <li>View admin action logs</li>
+                        {% endif %}
+                    </ul>
+                </div>
             </div>
         </div>
     </div>

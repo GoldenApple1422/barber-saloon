@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, BooleanField, SelectField, TextAreaField, DateTimeField, IntegerField, SubmitField
+from wtforms import StringField, BooleanField, SelectField, TextAreaField, DateTimeField, IntegerField, SubmitField, DateField
 from wtforms.validators import DataRequired, Email, Length, Optional
 
 class UserManagementForm(FlaskForm):
@@ -45,6 +45,7 @@ class AppointmentManagementForm(FlaskForm):
         ('Hair Color', 'Hair Color'),
         ('Highlights', 'Highlights'),
         ('Perm', 'Perm'),
+        ('Fade', 'Fade'),
     ], validators=[DataRequired()])
     
     datetime = DateTimeField('Date and Time', format='%Y-%m-%d %H:%M', validators=[DataRequired()])
@@ -52,10 +53,10 @@ class AppointmentManagementForm(FlaskForm):
     duration = IntegerField('Duration (minutes)', validators=[DataRequired()])
     
     status = SelectField('Status', choices=[
-        ('Pending', 'Pending'),
-        ('Confirmed', 'Confirmed'),
-        ('Completed', 'Completed'),
-        ('Cancelled', 'Cancelled')
+        ('pending', 'Pending'),
+        ('confirmed', 'Confirmed'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled')
     ], validators=[DataRequired()])
     
     notes = TextAreaField('Notes', validators=[Optional(), Length(max=500)])
@@ -63,7 +64,7 @@ class AppointmentManagementForm(FlaskForm):
     submit = SubmitField('Update Appointment')
 
 class AdminLogFilterForm(FlaskForm):
-    admin_id = IntegerField('Admin ID', validators=[Optional()])
+    admin_id = SelectField('Admin', coerce=str, validators=[Optional()])
     
     action = SelectField('Action', choices=[
         ('', 'All Actions'),
@@ -82,5 +83,96 @@ class AdminLogFilterForm(FlaskForm):
         ('appointment', 'Appointment'),
         ('report', 'Report')
     ], validators=[Optional()])
+    
+    date_from = DateField('From Date', format='%Y-%m-%d', validators=[Optional()])
+    
+    date_to = DateField('To Date', format='%Y-%m-%d', validators=[Optional()])
+    
+    submit = SubmitField('Filter')
+
+class UserFilterForm(FlaskForm):
+    username = StringField('Username', validators=[Optional()])
+    
+    email = StringField('Email', validators=[Optional()])
+    
+    user_type = SelectField('User Type', choices=[
+        ('', 'All Types'),
+        ('Client', 'Client'),
+        ('Professional', 'Professional')
+    ], validators=[Optional()])
+    
+    is_admin = SelectField('Admin Status', choices=[
+        ('', 'All Users'),
+        ('true', 'Admin Users'),
+        ('false', 'Regular Users')
+    ], validators=[Optional()])
+    
+    admin_type = SelectField('Admin Type', choices=[
+        ('', 'All Admin Types'),
+        ('Admin_user', 'User Admin'),
+        ('Admin_Appoint', 'Appointment Admin'),
+        ('Admin_super', 'Super Admin')
+    ], validators=[Optional()])
+    
+    is_flagged = SelectField('Flagged Status', choices=[
+        ('', 'All Users'),
+        ('true', 'Flagged'),
+        ('false', 'Not Flagged')
+    ], validators=[Optional()])
+    
+    is_warned = SelectField('Warning Status', choices=[
+        ('', 'All Users'),
+        ('true', 'Warned'),
+        ('false', 'Not Warned')
+    ], validators=[Optional()])
+    
+    submit = SubmitField('Filter')
+
+class AppointmentFilterForm(FlaskForm):
+    client_id = SelectField('Client', coerce=str, validators=[Optional()])
+    
+    professional_id = SelectField('Professional', coerce=str, validators=[Optional()])
+    
+    service_type = SelectField('Service Type', choices=[
+        ('', 'All Services'),
+        ('Hair Cut', 'Hair Cut'),
+        ('Hair Styling', 'Hair Styling'),
+        ('Hair Color', 'Hair Color'),
+        ('Highlights', 'Highlights'),
+        ('Perm', 'Perm'),
+        ('Fade', 'Fade'),
+    ], validators=[Optional()])
+    
+    status = SelectField('Status', choices=[
+        ('', 'All Statuses'),
+        ('pending', 'Pending'),
+        ('confirmed', 'Confirmed'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled')
+    ], validators=[Optional()])
+    
+    date_from = DateField('From Date', format='%Y-%m-%d', validators=[Optional()])
+    
+    date_to = DateField('To Date', format='%Y-%m-%d', validators=[Optional()])
+    
+    submit = SubmitField('Filter')
+
+class ReportFilterForm(FlaskForm):
+    author_id = SelectField('Author', coerce=str, validators=[Optional()])
+    
+    appointment_id = SelectField('Appointment', coerce=str, validators=[Optional()])
+    
+    rating = SelectField('Rating', choices=[
+        ('', 'All Ratings'),
+        ('1', '1 Star'),
+        ('2', '2 Stars'),
+        ('3', '3 Stars'),
+        ('4', '4 Stars'),
+        ('5', '5 Stars')
+    ], validators=[Optional()])
+    
+    date_from = DateField('From Date', format='%Y-%m-%d', validators=[Optional()])
+    
+    date_to = DateField('To Date', format='%Y-%m-%d', validators=[Optional()])
     
     submit = SubmitField('Filter')

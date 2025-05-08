@@ -31,6 +31,10 @@ class Database:
     def  db_conn (self): 
         return self.__connection
      # ----------------------------------
+    def get_connection(self):
+        """Returns the current database connection"""
+        return self.__connection
+     # ----------------------------------
     def close(self):
         '''Closes the connection'''
         if self.__connection is not None:

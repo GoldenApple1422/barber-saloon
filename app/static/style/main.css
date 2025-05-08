@@ -1,16 +1,16 @@
 /* ==================== GLOBAL STYLES ==================== */
 :root {
-    --primary-color: #e63946;      /* Red */
-    --primary-light: #f77c88;      /* Light red */
-    --secondary-color: #f0f0f0;    /* Off-white */
-    --accent-color: #a8dadc;       /* Light blue */
-    --dark-color: #1d3557;         /* Navy blue */
-    --light-color: #ffffff;        /* White */
-    --gray-color: #6c757d;         /* Medium gray */
-    --success-color: #2ecc71;      /* Green */
-    --warning-color: #f39c12;      /* Yellow */
-    --danger-color: #e74c3c;       /* Red */
-    --info-color: #3498db;         /* Blue */
+    --primary-color: #e63946;      
+    --primary-light: #f77c88;      
+    --secondary-color: #f0f0f0;    
+    --accent-color: #a8dadc;       
+    --dark-color: #1d3557;         
+    --light-color: #ffffff;        
+    --gray-color: #6c757d;         
+    --success-color: #2ecc71;      
+    --warning-color: #f39c12;      
+    --danger-color: #e74c3c;       
+    --info-color: #3498db;        
     
     --font-primary: 'Cal Sans', sans-serif;
     --font-secondary: 'Cal Sans', sans-serif;
@@ -88,7 +88,7 @@
   }
   
   .logo h1 {
-    display: none; /* Hide the text logo since we're using an image */
+    display: none;
   }
   
   .main-nav {
@@ -1067,4 +1067,57 @@
     border: 1px solid #d0d0d0;
     color: var(--gray-color);
     font-style: italic;
+  }
+
+  .filter-container {
+    margin-bottom: 20px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+  }
+
+  .filter-form {
+    padding: 15px;
+    border: 1px solid #dee2e6;
+    border-radius: 0 0 5px 5px;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .filter-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filter-item label {
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .filter-item input,
+  .filter-item select {
+    padding: 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+  }
+
+  .filter-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  #toggle-filter {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 15px;
+    background-color: #e9ecef;
+    border: 1px solid #dee2e6;
+    border-radius: 5px 5px 0 0;
+    cursor: pointer;
   }
