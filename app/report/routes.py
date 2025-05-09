@@ -5,14 +5,15 @@ from app.user.user import *
 from app.appointment.appointment import *
 from flask_login import login_required, current_user
 from app.report.__init__ import report
+import pdb
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
 @report.route("/reports")
 @login_required
 def reports_view():
-    # if not current_user.is_admin:
-    #     flash('You cannot access these reports', 'warning')
-    #     return redirect(url_for('main.home'))
+    if not current_user.is_admin:
+        flash('You cannot access these reports', 'warning')
+        return redirect(url_for('main.home'))
     reports = get_all_reports()
     return render_template("reports.html", reports = reports)
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -29,7 +30,7 @@ def report_view(appoint_id):
     sql = "SELECT * FROM users WHERE username = %s"
     cursor.execute(sql, (current_user.username,))
         
-    user_data = cursor.fetchone()
+    user_data = get_user_data()
     if not can_access_report(current_user, user_data, appointment):
         flash('You cannot access this report', 'warning')
         return redirect(url_for('main.home'))
@@ -38,11 +39,14 @@ def report_view(appoint_id):
 def can_access_report(current_user, user_data, appointment):
     if current_user.is_admin:
         return True
-    return (
-        current_user.username == user_data[1] or 
-        current_user.id == appointment['client_id'] or 
-        current_user.id == appointment['professional_id']  # Is professional
-    )
+    is_client = user_data[0] == appointment['client_id']
+    is_professional = user_data[0] == appointment['professional_id']
+    return is_client or is_professional
+def get_user_data():
+    cursor = db.get_cursor()
+    sql = "SELECT * FROM users WHERE username = %s"
+    cursor.execute(sql, (current_user.username,))
+    return cursor.fetchone()
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @report.route('/add_report/<appoint_id>', methods=['GET', 'POST'])
@@ -61,18 +65,38 @@ def add_report_view(appoint_id):
     return render_template('add_report.html', form = form)
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+@report.route("/report/<appoint_id>/delete", methods=['POST'])
 def delete_appointment_report(appoint_id):
     report = get_report(appoint_id)
+    if not report:
+        flash('Report does not exist')
+        return redirect(url_for('main.home'))
+    appointment = get_appointment(appoint_id)
+    
+    user_data = get_user_data()
+
+    if not can_access_report(current_user, user_data, appointment):
+        flash('You cannot access this report', 'warning')
+        return redirect(url_for('main.home'))
+    
     delete_report(report)
+    flash('Report Deleted', 'success')
+    return redirect(url_for('appointment.view_appointment', appointment_id = appoint_id))
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-@report.route('/update/<appoint_id>', methods=['GET', 'POST'])
+@report.route('/report/<appoint_id>/update', methods=['GET', 'POST'])
 def update_report_view(appoint_id):
     report = get_report(appoint_id)
     if not report:
         flash('Report does not exist')
         return redirect(url_for('main.home'))
     appointment = get_appointment(appoint_id)
+    user_data = get_user_data()
+
+    if not can_access_report(current_user, user_data, appointment):
+        flash('You cannot access this report', 'warning')
+        return redirect(url_for('main.home'))
+    
     form = UpdateReportForm()
     if form.validate_on_submit():
         response = form.response.data

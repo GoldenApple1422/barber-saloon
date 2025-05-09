@@ -3,10 +3,10 @@
     <h2>Report Page</h2>
     <div id="report-buttons">
        <a href="{{url_for('report.update_report_view', appoint_id = report._appointment_id)}}"><button class = "report_button">Update</button></a>
-        <a href="#"><button class = "report_button">Delete</button></a>
+    <form method="POST" action="{{ url_for('report.delete_appointment_report', appoint_id= report._appointment_id) }}">
+        <button type="submit" class="report_button" onclick="return confirm('Are you sure you want to delete this report')">Delete Report</button>
+    </form>
     </div>
-    
-
 {% endblock %}
 {% block right_column %}
     <div class="report_details">
