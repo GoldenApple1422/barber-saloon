@@ -26,9 +26,7 @@ def report_view(appoint_id):
         flash('Report does not exist')
         return redirect(url_for('main.home'))
     appointment = get_appointment(appoint_id)
-    cursor = db.get_cursor()
-    sql = "SELECT * FROM users WHERE username = %s"
-    cursor.execute(sql, (current_user.username,))
+    
         
     user_data = get_user_data()
     if not can_access_report(current_user, user_data, appointment):
@@ -58,6 +56,13 @@ def add_report_view(appoint_id):
     if report:
         flash('Report already exists', 'warning')
         return redirect(url_for('report.report_view', appoint_id = appoint_id)) 
+    
+    user_data = get_user_data()
+    appointment = get_appointment(appoint_id)
+    if not can_access_report(current_user, user_data, appointment):
+        flash('You cannot add a report to this appointment', 'warning')
+        return redirect(url_for('main.home'))
+    
     if form.validate_on_submit():
         report = Report(None, appoint_id, current_user.id, form.content.data, form.rating.data, 'No respone Yet', None, None)
         appoint_id = add_report(report)
