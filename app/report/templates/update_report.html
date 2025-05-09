@@ -17,10 +17,12 @@
 
         {{ form.hidden_tag() }}
 
-        {{ form.content (class = "form-field", placeholder = "Enter New Content") }}
-        {{ form.rating (class = "form-field", value=report._rating )}}
-        {% if is_professional or is_admin %}
-            {{ form.response (class = "form-field")}}
+        
+        {% if current_user.user_type == 'Professional' or current_user.is_admin %}
+            {{ form.response (class = "form-field", placeholder = "Enter New Response")}}
+        {% else %}
+            {{ form.content (class = "form-field", placeholder = "Enter New Content") }}
+            {{ form.rating (class = "form-field")}}
         {% endif %}
         {{ form.submit (class="button")}}
 

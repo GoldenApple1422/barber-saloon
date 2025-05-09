@@ -3,13 +3,7 @@ from app.user.user import *
 import pdb
 
 class Report():
-    # def __init__(self, appoint_id, content, rating, author_id ):
-    #     self_appointment_id = appoint_id
-    #     self._content = content
-    #     self._rating = rating
-    #     self._author_id = author_id
-    #     self._response = 'No response yet'
-
+  
     def __init__(self, id, appointment_id, author_id, content, rating, response, created_at, updated_at):
         self._id = id
         self._appointment_id = appointment_id
@@ -59,11 +53,8 @@ def get_report(appoint_id):
     query = f'Select * from reports where appointment_id = %s'
     with db.get_cursor() as curr:
         try:
-            # pdb.set_trace()
             res = curr.execute(query, (appoint_id,))
-            # pdb.set_trace()
             report_data = curr.fetchone()
-            # pdb.set_trace()
 
             _id = report_data[0]
             _appointment_id = report_data[1]
@@ -73,7 +64,6 @@ def get_report(appoint_id):
             _response = report_data[5]
             _created_at = report_data[6]
             _updated_at = report_data[7]
-            # pdb.set_trace()
 
             report = Report(_id, _appointment_id, _author_id, _content, _rating, _response, _created_at, _updated_at)
             return report
@@ -97,14 +87,9 @@ def add_report(report):
             str(report._response)
         )
     
-        # try:
         curr.execute(query, values)
         db.db_conn().commit()
         return report._appointment_id
-        # except Exception as e:
-            # print(f"Error inserting into reports: {e}")
-            # db.db_conn().rollback()  # Rollback in case of failure
-            # return e.args[0]
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 def delete_report(report):
     query = "delete from reports where id = %s"
@@ -115,7 +100,7 @@ def delete_report(report):
             return 0
         except Exception as e:
             print(f"Error deleting reports: {e}")
-            db.db_conn().rollback()  # Rollback in case of failure
+            db.db_conn().rollback()  
             return e.args[0]
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 def update_report(content, rating, response, id):

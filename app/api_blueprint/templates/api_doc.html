@@ -6,10 +6,17 @@
     {% endblock %}
     {% block right_column %}
         <ul>
+            <li>POST /api/login Generates a token, Requires Username and Password</li>
             <li>GET /api/appointments List all appointments</li>
             <li>GET /api/appointments/id List appointment by id</li>
             <li>GET /api/users List all users</li>
             <li>GET /api/users/username List user by usernaame</li>
+            <li>GET /api/reports List all reports</li>
         </ul>
         <p>Test with CURL command or JS Fetch</p>
+        <p>Example Using Curl:</p>
+        <ul>
+            <li>curl -X POST url/api/login -H "Content-Type: application/json" -d '{"username": "(add username)", "password": "(add password)"}'</li>
+            <li>curl -H "Authorization: Bearer (add the returned token)" url/api/appointments</li>
+        </ul>
     {% endblock %}

@@ -66,6 +66,7 @@ def add_report_view(appoint_id):
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @report.route("/report/<appoint_id>/delete", methods=['POST'])
+@login_required
 def delete_appointment_report(appoint_id):
     report = get_report(appoint_id)
     if not report:
@@ -85,6 +86,7 @@ def delete_appointment_report(appoint_id):
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @report.route('/report/<appoint_id>/update', methods=['GET', 'POST'])
+@login_required
 def update_report_view(appoint_id):
     report = get_report(appoint_id)
     if not report:
@@ -98,14 +100,18 @@ def update_report_view(appoint_id):
         return redirect(url_for('main.home'))
     
     form = UpdateReportForm()
+    form.rating.data = report._rating
     if form.validate_on_submit():
         response = form.response.data
         content = form.content.data
+        rating = form.rating.data
         if response is None or not response:
             response = report._response
         if content is None or not content:
             content = report._content
-        update_report(content,form.rating.data, response, report._id)
+        if rating is None or not rating:
+            rating = report._rating
+        update_report(content,rating, response, report._id)
         flash('Updated report', 'success')
         return render_template('report.html', report = get_report(appoint_id), is_admin = current_user.is_admin, is_professional = current_user.id == appointment['professional_id'] )
     return render_template('update_report.html', form=form, report=report,is_admin = current_user.is_admin, is_professional = current_user.id == appointment['professional_id'])

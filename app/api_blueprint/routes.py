@@ -5,13 +5,16 @@ from flask import jsonify, request, render_template
 from models.database import db
 from . import api_bp
 from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_login import login_required
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api_bp.route("/documentation")
+@login_required
 def documentation():
     return render_template("api_doc.html")
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api_bp.route("/appointments", methods=['GET'])
+@jwt_required()
 def list_appointments():
     appointments = []
     query = "select * from appointments"
@@ -49,6 +52,7 @@ def list_appointment(id):
     return jsonify(appointments), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api_bp.route("/users", methods = ['GET'])
+@jwt_required()
 def list_users():
     users_data = get_all_users()
     users = []
@@ -94,6 +98,7 @@ def list_user(username):
     return jsonify(user), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 @api_bp.route("/reports", methods = ['GET'])
+@jwt_required()
 def list_reports():
     reports = []
     repor = get_all_reports()
