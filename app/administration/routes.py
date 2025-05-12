@@ -661,9 +661,17 @@ def view_logs():
 def log_admin_action(action, target_type, target_id, details=None):
     """Log an admin action in the database"""
     cursor = db.get_cursor()
+    connection = db.get_connection()
     
     # Get the admin_id directly from current_user
-    admin_id = current_user.id
+    # Use ID from User instance properly
+    if hasattr(current_user, 'id') and isinstance(current_user.id, int):
+        admin_id = current_user.id
+    else:
+        # Fallback: Look up the user ID from database
+        lookup_cursor = db.get_cursor()
+        lookup_cursor.execute("SELECT id FROM users WHERE username = %s", (current_user.username,))
+        admin_id = lookup_cursor.fetchone()[0]
     
     try:
         cursor.execute("""
@@ -677,8 +685,8 @@ def log_admin_action(action, target_type, target_id, details=None):
             details,
             datetime.now()
         ))
-        db.get_connection().commit()
+        connection.commit()
     except Exception as e:
         # Log error but don't crash the application
         print(f"Error logging admin action: {e}")
-        db.get_connection().rollback()
+        connection.rollback()
