@@ -7,11 +7,6 @@ class ReportForm(FlaskForm):
     rating = IntegerField('Rating', validators=[DataRequired(),NumberRange(min=1, max=10)])
     submit = SubmitField('Report')
 
-# class ResponseReportForm(FlaskForm):
-#     response = StringField('Response', validators=[DataRequired(), Length(min=1, max=300, message="Maximum length of report response is 500, minium is 1" )])
-#     submit = SubmitField('Respond')
-
-
 class UpdateReportForm(FlaskForm):
     content = TextAreaField('Content', validators=[Length(max=300, message="Maximum length of report content is 500, minium is 1" )])
     rating = IntegerField('Rating', validators=[NumberRange(min=1, max=10)])

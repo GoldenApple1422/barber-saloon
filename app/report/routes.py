@@ -7,7 +7,7 @@ from flask_login import login_required, current_user
 from app.report.__init__ import report
 import pdb
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-
+#shows all reports, only admin
 @report.route("/reports")
 @login_required
 def reports_view():
@@ -17,7 +17,7 @@ def reports_view():
     reports = get_all_reports()
     return render_template("reports.html", reports = reports)
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-
+#shows one report with appoint id
 @report.route("/report/<appoint_id>", methods=['GET', 'POST'])
 @login_required
 def report_view(appoint_id):
@@ -34,12 +34,15 @@ def report_view(appoint_id):
         return redirect(url_for('main.home'))
     return render_template('report.html', report = report, is_admin = current_user.is_admin, is_professional = current_user.id == appointment['professional_id'])
 
+#returns true if user can access report
 def can_access_report(current_user, user_data, appointment):
     if current_user.is_admin:
         return True
     is_client = user_data[0] == appointment['client_id']
     is_professional = user_data[0] == appointment['professional_id']
     return is_client or is_professional
+
+#gets the current user data
 def get_user_data():
     cursor = db.get_cursor()
     sql = "SELECT * FROM users WHERE username = %s"
@@ -47,6 +50,7 @@ def get_user_data():
     return cursor.fetchone()
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#Add a report form
 @report.route('/add_report/<appoint_id>', methods=['GET', 'POST'])
 @login_required
 def add_report_view(appoint_id):
@@ -70,6 +74,7 @@ def add_report_view(appoint_id):
     return render_template('add_report.html', form = form)
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#Delete a report associated to an appointment
 @report.route("/report/<appoint_id>/delete", methods=['POST'])
 @login_required
 def delete_appointment_report(appoint_id):
@@ -90,6 +95,7 @@ def delete_appointment_report(appoint_id):
     return redirect(url_for('appointment.view_appointment', appointment_id = appoint_id))
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#Update reports content, rating, or response if professional 
 @report.route('/report/<appoint_id>/update', methods=['GET', 'POST'])
 @login_required
 def update_report_view(appoint_id):

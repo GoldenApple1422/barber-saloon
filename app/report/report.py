@@ -2,6 +2,7 @@ from models.database import db
 from app.user.user import *
 import pdb
 
+#Report class
 class Report():
   
     def __init__(self, id, appointment_id, author_id, content, rating, response, created_at, updated_at):
@@ -13,7 +14,7 @@ class Report():
         self._response = response
         self._created_at = created_at
         self._updated_at = updated_at
-
+    #Transform report to a dictionary object
     def to_dict(self):
         return {
             "id": self._id,
@@ -27,6 +28,7 @@ class Report():
         }
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#Returns list of reports
 def get_all_reports():
     query = f'Select * from reports'
     reports = []
@@ -48,7 +50,7 @@ def get_all_reports():
             print(e)
     return reports
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-# Condition must be formatted as for strings "id='{id}'"
+#Get a report according to its appointment id
 def get_report(appoint_id):
     query = f'Select * from reports where appointment_id = %s'
     with db.get_cursor() as curr:
@@ -70,6 +72,7 @@ def get_report(appoint_id):
         except Exception as e:
             print(e)
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#Adds a reort to the db, only need appointment id, author id, content, rating, and response
 def add_report(report):
     columns = 'appointment_id, author_id, content, rating, response'
     query = f'INSERT INTO reports ({columns}) VALUES (%s, %s, %s, %s, %s)'
@@ -81,7 +84,7 @@ def add_report(report):
         user_data = cursor.fetchone()
         values = (
             int(report._appointment_id),
-            str(user_data[0]),
+            str(user_data[0]), #is the author id
             str(report._content),
             int(report._rating),
             str(report._response)
@@ -91,6 +94,7 @@ def add_report(report):
         db.db_conn().commit()
         return report._appointment_id
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#Removes a report
 def delete_report(report):
     query = "delete from reports where id = %s"
     with db.get_cursor() as curr:
@@ -103,6 +107,7 @@ def delete_report(report):
             db.db_conn().rollback()  
             return e.args[0]
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#Updates the report content, rating, or response, updated at is set to current time
 def update_report(content, rating, response, id):
     query = "update reports set content = %s, rating = %s, response = %s, updated_at = CURRENT_TIMESTAMP where id = %s"
     values = (content, rating, response, id)

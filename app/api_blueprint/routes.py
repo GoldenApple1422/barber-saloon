@@ -7,12 +7,14 @@ from . import api_bp
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flask_login import login_required
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#documentation page
 @api_bp.route("/documentation")
 @login_required
 def documentation():
     return render_template("api_doc.html")
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#all appointments in json format
 @api_bp.route("/appointments", methods=['GET'])
 @jwt_required()
 def list_appointments():
@@ -43,6 +45,7 @@ def list_appointments():
     return jsonify(appointments), 200
 
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#specific appointment
 @api_bp.route("/appointments/<id>", methods=['GET'])
 @jwt_required()
 def list_appointment(id):
@@ -51,6 +54,7 @@ def list_appointment(id):
         return jsonify ({'error': 'no appointments'}), 404
     return jsonify(appointments), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#All users in json format
 @api_bp.route("/users", methods = ['GET'])
 @jwt_required()
 def list_users():
@@ -76,6 +80,7 @@ def list_users():
 
     return jsonify(users), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#Specific user by username
 @api_bp.route("/users/<username>", methods = ['GET'])
 @jwt_required()
 def list_user(username):
@@ -97,6 +102,7 @@ def list_user(username):
         }
     return jsonify(user), 200
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#All reports in json format
 @api_bp.route("/reports", methods = ['GET'])
 @jwt_required()
 def list_reports():
