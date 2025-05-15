@@ -13,7 +13,7 @@ A full-stack Flask web application for managing a hair salon business, allowing 
 This project implements a Hair Salon website with multiple user roles (visitors, clients, professionals, and administrators) to manage salon appointments and services. The application uses Flask blueprints architecture to provide clear separation of concerns and modular development.
 
 Our implementation focuses on creating an intuitive platform where:
-- Clients can easily register, browse professionals, book appointments, and leave feedback
+- Clients can register, browse professionals, book appointments, and leave feedback
 - Professionals can manage their schedule and respond to client feedback
 - Administrators can oversee all operations and maintain system integrity
 
@@ -26,21 +26,22 @@ Our implementation focuses on creating an intuitive platform where:
 - Specialized professional profiles with specialty and rate information
 
 ### Appointment Booking and Management
-- Interactive appointment scheduling system
+- Interactive scheduling system
 - Service selection with duration estimation
 - Status tracking (pending, confirmed, completed, cancelled)
-- Notes and special requests functionality
-- Appointment history and upcoming appointments view
+- Notes
+- Appointment history
+- Upcoming appointments view
 
 ### Feedback and Rating System
 - Client feedback for completed appointments
-- Numeric rating system (1-10 scale) for service quality assessment
-- Professional response capability for addressing feedback
+- Rating system (1-10 scale) for service quality assessment
+- Professional feedback
 - Report management for administrators
 
 ### Administrative Dashboard
-- Comprehensive user management (create, edit, flag, warn, delete)
-- Appointment oversight with modification capabilities
+- Easy user management (create, edit, flag, warn, delete)
+- Appointment with modification capabilities
 - Report monitoring and moderation tools
 - Admin action logging for complete accountability
 - Different admin roles with varying permissions
@@ -65,7 +66,7 @@ The application is organized into six main blueprints:
 ### Admin Blueprint
 - Dashboard for system administration
 - User management interface
-- Appointment oversight tools
+- Appointment tools
 - Report moderation capabilities
 - Admin action logging
 
@@ -73,17 +74,16 @@ The application is organized into six main blueprints:
 - Authentication flows (login, registration, logout)
 - Profile management
 - Separate registration paths for clients and professionals
-- Profile image upload and processing
 
 ### Appointment Blueprint
-- Appointment creation and booking
+- Appointment creation/booking
 - Appointment viewing, updating, and cancellation
 - Professional selection
-- Service type and duration configuration
+- Service type + duration configuration
 
 ### Report Blueprint
-- Feedback submission for completed appointments
-- Rating system implementation
+- Feedback for completed appointments
+- Rating system
 - Response capability for professionals
 - Report viewing and management
 
@@ -100,33 +100,38 @@ The application is organized into six main blueprints:
 
 Our database schema includes:
 
-1. **Users Table** - Stores all user information with role differentiation
-   - Common fields for all users: username, email, password, etc.
-   - Role-specific fields for professionals (specialty, hourly rate)
-   - Admin flags and permissions
+1. **Users Table**
+    - Stores all user information with role differentiation
+    - Common fields for all users: username, email, password, etc.
+    - Role-specific fields for professionals (specialty, hourly rate)
+    - Admin flags and permissions
 
-2. **Appointments Table** - Links clients and professionals
-   - Service details (type, duration, notes)
-   - Status tracking with timestamps
-   - Relationship to both client and professional users
+2. **Appointments Table** 
+    - Links clients and professionals
+    - Service details (type, duration, notes)
+    - Status tracking with timestamps
+    - Relationship to both client and professional users
 
-3. **Reports Table** - Stores feedback for appointments
-   - Ratings and text content
-   - Professional responses
-   - Creation and update timestamps
+3. **Reports Table** 
+    - Stores feedback for appointments
+    - Ratings and text content
+    - Professional responses
+    - Creation and update timestamps
 
-4. **Comments Table** - For additional communication on appointments
-   - Linked to specific appointments and users
-   - Timestamped for chronological display
+4. **Comments Table** 
+    - For additional communication on appointments
+    - Linked to specific appointments and users
+    - Timestamped for chronological display
 
-5. **Admin Logs Table** - Tracks administrative actions
-   - Records the admin, action, target, and details
-   - Provides accountability for system changes
+5. **Admin Logs Table** 
+    - Tracks administrative actions
+    - Records the admin, action, target, and details
+    - Provides accountability for system changes
 
 ## Implementation Decisions and Justifications
 
 ### Blueprint Architecture
-We implemented Flask blueprints to separate concerns and allow for modular development. This architecture enables each team member to work on specific sections with minimal conflicts and provides clear code organization. The blueprint structure also facilitates easier maintenance and future expansion.
+We implemented Flask blueprints to separate concerns and allow for modular development. This architecture enables each team member to work on specific sections with minimal merge conflicts and provides clear code organization. The blueprint structure also facilitates easier maintenance and future expansion.
 
 ### Database Design Choices
 - **Single Users Table with Role Fields**: Rather than creating separate tables for clients and professionals, we opted for a single users table with role differentiation. This simplifies user management while still allowing for role-specific fields and functionalities.
@@ -140,14 +145,9 @@ We implemented Flask blueprints to separate concerns and allow for modular devel
 - **Image Upload Security**: Restricted file types and implemented resizing to prevent abuse.
 
 ### User Experience Enhancements
-- **Tailored Registration Flows**: Created separate registration paths for clients and professionals to collect appropriate information.
-- **Flash Messages**: Implemented comprehensive feedback messages to guide users through the application.
-- **Profile Picture Customization**: Added profile picture upload functionality to personalize user profiles.
-
-### Performance Considerations
-- **Database Connection Pooling**: Implemented connection management to handle multiple concurrent users.
-- **Image Resizing**: Automatically resize uploaded profile images to optimize storage and loading speed.
-- **Pagination**: Added pagination for appointment listings to handle large datasets efficiently.
+- **Separate Registration Flows**: Created separate registration paths for clients and professionals.
+- **Flash Messages**: Created feedback messages to guide users through the application.
+- **Profile Picture Customization**: Added profile picture upload for personalization.
 
 ## Installation and Setup
 - ** git clone https://gitlab.com/Christian.Graceffa/winter2025webdev3project.git
