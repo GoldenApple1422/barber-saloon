@@ -1,8 +1,16 @@
+"""
+Forms for the administration section of the application.
+Contains form classes for managing users, appointments, reports, and filtering data.
+"""
 from flask_wtf import FlaskForm
 from wtforms import StringField, BooleanField, SelectField, TextAreaField, DateTimeField, IntegerField, SubmitField, DateField
 from wtforms.validators import DataRequired, Email, Length, Optional
 
 class UserManagementForm(FlaskForm):
+    """
+    Form for administrators to create or update user information.
+    Handles user profile data, permissions, and status flags.
+    """
     username = StringField('Username', validators=[
         DataRequired(),
         Length(min=3, max=50)
@@ -35,6 +43,10 @@ class UserManagementForm(FlaskForm):
     submit = SubmitField('Update User')
 
 class AppointmentManagementForm(FlaskForm):
+    """
+    Form for administrators to create or update appointment information.
+    Handles scheduling, service details, and appointment status.
+    """
     client_id = SelectField('Client', coerce=int, validators=[DataRequired()])
     
     professional_id = SelectField('Professional', coerce=int, validators=[DataRequired()])
@@ -64,6 +76,10 @@ class AppointmentManagementForm(FlaskForm):
     submit = SubmitField('Update Appointment')
 
 class AdminLogFilterForm(FlaskForm):
+    """
+    Form for filtering admin activity logs.
+    Allows administrators to search logs by admin, action type, target and date range.
+    """
     admin_id = SelectField('Admin', coerce=str, validators=[Optional()])
     
     action = SelectField('Action', choices=[
@@ -91,6 +107,10 @@ class AdminLogFilterForm(FlaskForm):
     submit = SubmitField('Filter')
 
 class UserFilterForm(FlaskForm):
+    """
+    Form for filtering users in the admin dashboard.
+    Allows administrators to search users by various attributes and statuses.
+    """
     username = StringField('Username', validators=[Optional()])
     
     email = StringField('Email', validators=[Optional()])
@@ -129,6 +149,10 @@ class UserFilterForm(FlaskForm):
     submit = SubmitField('Filter')
 
 class AppointmentFilterForm(FlaskForm):
+    """
+    Form for filtering appointments in the admin dashboard.
+    Allows searching by client, professional, service type, status and date range.
+    """
     client_id = SelectField('Client', coerce=str, validators=[Optional()])
     
     professional_id = SelectField('Professional', coerce=str, validators=[Optional()])
@@ -158,6 +182,10 @@ class AppointmentFilterForm(FlaskForm):
     submit = SubmitField('Filter')
 
 class ReportFilterForm(FlaskForm):
+    """
+    Form for filtering reports/reviews in the admin dashboard.
+    Allows searching by author, appointment, rating and date range.
+    """
     author_id = SelectField('Author', coerce=str, validators=[Optional()])
     
     appointment_id = SelectField('Appointment', coerce=str, validators=[Optional()])
