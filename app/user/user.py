@@ -9,6 +9,7 @@ class User(UserMixin):
         self.id = username
         self.username = username
         if password:
+            #generates the password in has it just encrypts it
             self.hash = bcrypt.generate_password_hash(password).decode('utf-8')
         else:
             self.hash = None
@@ -103,6 +104,7 @@ def get_all_users():
     sql = "SELECT * FROM users"
     cursor.execute(sql,)
     #the 1,2,3,4,5,6 are the username, password, fname, lname, age, specialty
+    # and the default for both hourly_rate and speciatly N/A and 0 because if they are a client they should not have rights to get paid to be there
     users = []
     for user_data in cursor.fetchall():
         user = User(username=user_data[1]) 

@@ -9,7 +9,9 @@ from flask_wtf.file import FileField, FileAllowed
 
 user = Blueprint('user', __name__, template_folder='templates')
 
-# I just copied and pasted from what the teacher posted
+# I just copied and pasted from what the teacher posted, but from my understanding  
+# the profile_pics_dir works as it goes through the directories and find the abosoluyte path and then joins the file 
+# where the pofile pics are and stores it there so it will work regardless of where is is found
 def save_picture(form_picture):
    
     profile_pics_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'profile_pics')
@@ -30,10 +32,13 @@ def save_picture(form_picture):
     image.save(picture_path)
     return picture_fn
 
+#very simple route as it when it goes through register_choose it makes it choose between professional or client.
 @user.route('/register_choose')
 def register_choose():
     return render_template('register_choose.html')
 
+# this route is for the client side since I already had this before I didn't want to remove it,
+#  it waits till you add all the info, and then when you press submit it thenn  saves the ima and adds it to the db
 @user.route('/register', methods=['GET', 'POST'])
 def register():
     form = Register()
@@ -56,6 +61,8 @@ def register():
     return render_template('register.html', form=form)
 
 #fixed professional just like register the one right above
+# this route method is exactly like regist which is above
+# and this method is for when they click on professional
 @user.route('/register_professional', methods=['GET', 'POST'])
 def register_professional():
     form = RegisterProfessional()
@@ -78,7 +85,8 @@ def register_professional():
         else:
             flash('Username or email already exists', 'danger')
     return render_template('register_professional.html', form=form)
-
+#login route where they can log into the account so once they go inside and 
+# add their info and press submit it will check throught the db and see if they match
 @user.route('/login', methods=['GET', 'POST'])
 def login():
     form = Login()
@@ -95,13 +103,16 @@ def login():
             flash('Invalid username or password', 'danger')
     return render_template('login.html', form=form)
 
+#route is used for logging out, it just makes the user logout and return to the main page
 @user.route('/logout')
 @login_required
 def logout():
     logout_user()
     flash('Successfully logged out!', 'success')
     return redirect(url_for('main.home'))
-# I will not let them have the ability to change their profile image, if they choose an inappropriate image, not my faulkt
+
+# I will not let them have the ability to change their profile image, if they choose an inappropriate image, not my fault
+# this is for the profile which goes through the db and gets info based on the currect used which is saved once the user logs in
 @user.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
@@ -138,7 +149,7 @@ def profile():
         flash('Profile updated successfully!', 'success')
         
     return render_template('profile.html', form=form)
-
+#gets all users
 @user.route('/users')
 @login_required
 def users():
